@@ -1,6 +1,8 @@
 -- FMG Server Management Tool: seasons and the RNGesus achievement board (owner's design, 2026-12-12).
---   Counting  every achievement a player earns in the running season, once per achievement (several items with the
---             same one count once). Most Aura = Normal 1, Rare 2, Legendary 4, Mythic 8 points, titles only while held.
+--   Counting  every achievement a player earns in the running season. Item achievements count once per item (Age of
+--             Copper on 10 weapons = 10; owner, 2026-12-12, Batch 1 S7), other achievements once per player.
+--             Most Aura = Normal 1, Rare 2, Legendary 4, Mythic 8 points each, titles only while held.
+--   Season day  real-world days since the start date (day 1 = start date), in the TimeZone sandbox option.
 --   Events    Legendary / Mythic unlocks, the season's firsts and title handoffs always go to the outbox; Normal and
 --             Rare unlocks only when the sandbox options say so. The Discord helper posts them (outside the game).
 --   Board     Most Aura top 3, the 4 RNGesus titles top 3 each, Firsts of the Season; rebuilt after an event and
@@ -30,10 +32,12 @@ function T.current()
     return st.current and st.seasons[st.current] or nil
 end
 
+-- day 1 = the start date (owner, 2026-12-12: real days, not in-game days)
 function T.seasonDay(season)
     season = season or T.current()
     if not season then return 0 end
-    return math.max(1, SM.worldDay() - (tonumber(season.startDay) or SM.worldDay()) + 1)
+    local start = tonumber(season.startDate) or SM.dayIndex(season.startMs or SM.nowMs())
+    return math.max(1, SM.today() - start + 1)
 end
 
 -- names the helper needs (filled by players' games, Server.lua) ----------------------------------------------
@@ -78,11 +82,12 @@ local function playerRec(season, name)
     return p
 end
 
--- returns true when this is new for the player this season
-local function count(season, name, a)
+-- returns true when this is new for the player this season; key = achievement id, or id@itemID for one earned on an
+-- item, so each item counts once
+local function count(season, name, a, key)
     local p = playerRec(season, name)
-    if p.ach[a.id] then return false end
-    p.ach[a.id] = a.tier
+    if p.ach[key] then return false end
+    p.ach[key] = a.tier
     p.at = SM.nowMs()
     return true
 end
@@ -97,10 +102,17 @@ local function itemInfo(item)
     return info
 end
 
+local function countKey(a, item)
+    if not item then return a.id end
+    local ok, id = pcall(function() return item:getID() end)
+    if ok and id then return a.id .. "@" .. tostring(id) end
+    return a.id .. "@?" .. tostring(SM.nowMs())   -- no item id: count it anyway
+end
+
 local function onEarned(name, a, item)
     local season = T.current()
     if not season or not a or not SM.TIER_POINTS[a.tier] then return end
-    if not count(season, name, a) then return end
+    if not count(season, name, a, countKey(a, item)) then return end
     wantAch(a.id)
     local first = false
     if SM.FIRST_SET[a.id] then
@@ -176,7 +188,7 @@ function T.onBoard(entries, before)
         local changed = false
         for n in pairs(now) do if not was[n] then changed = true end end
         for n in pairs(was) do if not now[n] then changed = true end end
-        if changed and next(now) then
+        if changed and SM.hasAny(now) then
             wantAch(id)
             local gone = {}
             for n in pairs(was) do if not now[n] then gone[n] = true end end
@@ -336,12 +348,14 @@ function T.refreshBoard()
 end
 
 -- seasons ----------------------------------------------------------------------------------------------------------
-function T.start(server, number, freeFirsts, by)
+-- startDate: day number (SM.parseDate) when the season began before today (mid-season start), else nil = today
+function T.start(server, number, freeFirsts, by, startDate)
     local st = S.get()
     if T.current() then return false, "A season is already running. End it first." end
     if S.readOnly then return false, "The mod's files come from a newer version; update the mod first." end
     local season = {
         server = server, number = number, startMs = SM.nowMs(), startDay = SM.worldDay(),
+        startDate = startDate or SM.today(),
         startedBy = by, players = {}, stats = {}, firsts = {},
     }
     table.insert(st.seasons, season)
@@ -357,12 +371,14 @@ function T.start(server, number, freeFirsts, by)
         end)
         freed = ok and " (server-first achievements freed)" or (" (freeing server-firsts FAILED: " .. tostring(err) .. ")")
     end
-    SM.log("season started: " .. server .. " #" .. number .. " by " .. tostring(by) .. freed)
-    T.push({ kind = "seasonStart", by = by, freedFirsts = freeFirsts and true or nil })
+    local since = SM.dateText(season.startDate)
+    SM.log("season started: " .. server .. " #" .. number .. " by " .. tostring(by) .. ", season day 1 = " .. since .. freed)
+    T.push({ kind = "seasonStart", by = by, freedFirsts = freeFirsts and true or nil, startDate = since })
     S.markDirty(true)
     T.refreshBoard()
     S.flush(true)
-    return true, "Season " .. number .. " of " .. server .. " started" .. freed .. "."
+    local from = startDate and (" (began " .. since .. ", today is day " .. T.seasonDay(season) .. ")") or ""
+    return true, "Season " .. number .. " of " .. server .. " started" .. from .. freed .. "."
 end
 
 function T.finish(by)
@@ -373,6 +389,8 @@ function T.finish(by)
     final.seasonDay = T.seasonDay(season)
     final.days = final.seasonDay
     final.startMs = season.startMs
+    final.startDate = SM.dateText(tonumber(season.startDate) or SM.dayIndex(season.startMs or 0))
+    final.endDate = SM.dateText(SM.today())
     final.endMs = SM.nowMs()
     season.endMs = final.endMs
     season.endDay = SM.worldDay()

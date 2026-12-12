@@ -44,7 +44,7 @@ SM.Window = Win
 
 function Win:new(x, y)
     local fh = getTextManager():getFontHeight(UIFont.Small)
-    local o = ISCollapsableWindow.new(self, x, y, math.max(560, fh * 34), fh * 30)
+    local o = ISCollapsableWindow.new(self, x, y, math.max(660, fh * 41), fh * 32)
     o.title = L("Title")
     o.resizable = false
     o.fh = fh
@@ -67,6 +67,11 @@ function Win:createChildren()
     self.numberBox:initialise(); self.numberBox:instantiate()
     self.numberBox:setOnlyNumbers(true)
     self:addChild(self.numberBox)
+    y = y + rowH + 6
+    -- mid-season start (owner, 2026-12-12): the real date the season began; blank = today
+    self.dateBox = ISTextEntryBox:new("", ex, y, fh * 7, rowH)
+    self.dateBox:initialise(); self.dateBox:instantiate()
+    self:addChild(self.dateBox)
     y = y + rowH + 6
     self.freeTick = ISTickBox:new(lx, y, fh * 28, rowH, "", self, nil)
     self.freeTick:initialise(); self.freeTick:instantiate()
@@ -104,7 +109,7 @@ function Win:render()
         return
     end
     if s.season then
-        self:text(L("SeasonOn", s.season.server, s.season.number, s.season.day), x, y, 1, 0.82, 0.3)
+        self:text(L("SeasonOn", s.season.server, s.season.number, s.season.day, tostring(s.season.since)), x, y, 1, 0.82, 0.3)
         self:text(L("SeasonCounts", s.season.players, s.season.achievements), x, y + fh, 0.8, 0.8, 0.8)
     else
         self:text(L("SeasonOff"), x, y, 0.8, 0.6, 0.6)
@@ -119,6 +124,8 @@ function Win:render()
     local rowH = fh + 8
     self:text(L("ServerName"), x, self.yInputs + 4)
     self:text(L("SeasonNumber"), x, self.yInputs + rowH + 10)
+    self:text(L("StartDate"), x, self.yInputs + (rowH + 6) * 2 + 4)
+    self:text(L("StartDateHint", tostring(s.today), tostring(s.zone)), x + self.fh * 9 + self.fh * 7 + 8, self.yInputs + (rowH + 6) * 2 + 4, 0.6, 0.6, 0.6)
     -- message, recent events, past seasons
     local ly = self.yList
     if self.msg then
@@ -136,7 +143,8 @@ end
 function Win:onStart()
     local server = self.serverBox:getText()
     local number = tonumber(self.numberBox:getText())
-    sendClientCommand(getPlayer(), MODULE, "start", { server = server, number = number, freeFirsts = self.freeTick:isSelected(1) })
+    sendClientCommand(getPlayer(), MODULE, "start", { server = server, number = number, freeFirsts = self.freeTick:isSelected(1),
+        startDate = self.dateBox:getText() })
 end
 
 function Win:onEnd()

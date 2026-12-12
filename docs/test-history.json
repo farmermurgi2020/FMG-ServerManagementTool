@@ -1,0 +1,23 @@
+{
+  "_note": "Workbench, Test History tab (same as FMG-RNGesus). One entry per closed test batch, newest last: when it closed (owner's last mark, ISO time), its TEST-PLAN.md section, mod version, counts and a short summary. Claude adds an entry each time it copies the Tests Pending results into TEST-PLAN.md.",
+  "batches": [
+    {
+      "closed": "2026-12-12T19:04:21Z",
+      "section": "Batch 1: season tracking (RM-1), hosted game, mod 0.1.0",
+      "version": "0.1.0",
+      "pass": 11,
+      "fail": 2,
+      "skip": 0,
+      "summary": "Seasons, counting, firsts, restart and outbox work. S3: English names never arrived (next() missing in the game Lua). S7: a repeat achievement on another item posts nothing (counted once per season). Asked for a mid-season start option."
+    },
+    {
+      "closed": "2026-12-12T19:59:06Z",
+      "section": "Batch 2: fixes from batch 1 and mid-season start (RM-1), hosted game, mod 0.1.1",
+      "version": "0.1.1",
+      "pass": 8,
+      "fail": 0,
+      "skip": 0,
+      "summary": "English names fixed (123 of 123), Age of Copper counts per weapon, mid-season start with a real start date and real-world season days (time zone option). No mod errors."
+    }
+  ]
+}

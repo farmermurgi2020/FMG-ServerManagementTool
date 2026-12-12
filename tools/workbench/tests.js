@@ -1,0 +1,203 @@
+// FMG Server Management Workbench, Tests Pending tab (copied from the FMG-RNGesus Workbench, 2026-12-12).
+// Shows the open tests from docs/TEST-PLAN.md live and records results.
+// What counts as open: in each "## " section, the test tables (header row starting "| ID |") that come after the
+// section's last "Result"/"Results" line. A section with no such line is open in full. A "- Progress ..." line closes
+// only the tests it names (e.g. "VL1–VL4, UI2 pass"), for a batch done in parts.
+// Results are saved to docs/test-results.json (git-ignored). When the owner says the tests are updated, Claude copies
+// them into TEST-PLAN.md's Result lines, adds the batch to docs/test-history.json and clears the entries it copied.
+// Loaded fresh on every request by tools/workbench.js.
+const fs = require("fs");
+const path = require("path");
+
+const ROOT = path.join(__dirname, "..", "..");
+const PLAN = path.join(ROOT, "docs", "TEST-PLAN.md");
+const RESULTS = path.join(ROOT, "docs", "test-results.json");
+const log = (...a) => console.log("[workbench tests]", ...a);
+
+function readResults() {
+  try { return JSON.parse(fs.readFileSync(RESULTS, "utf8")); } catch { return { tests: {}, sections: {} }; }
+}
+function writeResults(r) {
+  r.tests = r.tests || {}; r.sections = r.sections || {};
+  fs.writeFileSync(RESULTS, JSON.stringify(r, null, 2) + "\n");
+}
+
+const cells = (line) => line.trim().replace(/^\|/, "").replace(/\|$/, "").split("|").map((c) => c.trim());
+const isResultLine = (l) => /^\s*-?\s*\**Results?\b/i.test(l) || /\bclosed\.?\**\s*$/i.test(l);
+
+function parsePlan() {
+  const lines = fs.readFileSync(PLAN, "utf8").split(/\r?\n/);
+  const sections = [];
+  let sec = null;
+  for (let i = 0; i < lines.length; i++) {
+    const l = lines[i];
+    const h = l.match(/^##\s+(.*)/);
+    if (h) { sec = { title: h[1].trim(), line: i + 1, intro: [], tables: [], lastResult: -1 }; sections.push(sec); continue; }
+    if (!sec) continue;
+    if (/^\s*-\s*\**Progress\b/i.test(l)) { sec.progress = (sec.progress || "") + " " + l; continue; }
+    if (isResultLine(l)) { sec.lastResult = sec.tables.length; sec.resultText = l.trim(); continue; }
+    if (/^\|/.test(l) && /^\|\s*:?-{3}/.test(lines[i + 1] || "")) {
+      const head = cells(l);
+      if (!/^id$/i.test(head[0])) continue;
+      const rows = [];
+      let j = i + 2;
+      for (; j < lines.length && /^\|/.test(lines[j]); j++) {
+        const c = cells(lines[j]);
+        rows.push({ id: c[0], cols: c.slice(1), line: j + 1 });
+      }
+      sec.tables.push({ head: head.slice(1), rows, intro: sec.pendingIntro || "" });
+      sec.pendingIntro = "";
+      i = j - 1;
+      continue;
+    }
+    if (l.trim() && !/^#/.test(l)) {
+      if (!sec.tables.length) sec.intro.push(l.trim());
+      else sec.pendingIntro = l.trim();   // e.g. "Round 2 retests:" above the next table
+    }
+  }
+  return sections.filter((s) => s.tables.length).map((s) => {
+    const seen = {}, done = progressIds(s.progress || "");
+    const tables = s.tables.map((t, ti) => ({
+      head: t.head, intro: t.intro,
+      open: ti >= s.lastResult,
+      rows: t.rows.map((r) => {
+        seen[r.id] = (seen[r.id] || 0) + 1;
+        return { ...r, done: done.has(r.id), key: `${s.title} :: ${r.id}${seen[r.id] > 1 ? " #" + seen[r.id] : ""}` };
+      }),
+    }));
+    return { title: s.title, line: s.line, intro: s.intro.join(" "), open: tables.some((t) => t.open), tables };
+  });
+}
+
+// IDs named in Progress lines; "VL1–VL4" (en dash or hyphen) expands to VL1, VL2, VL3, VL4.
+function progressIds(text) {
+  const ids = new Set();
+  for (const m of text.matchAll(/\b([A-Z]+)(\d+)([a-z]?)(?:\s*[–-]\s*(?:[A-Z]+)?(\d+))?\b/g)) {
+    if (m[4] && !m[3]) for (let n = +m[2]; n <= +m[4]; n++) ids.add(m[1] + n);
+    else ids.add(m[1] + m[2] + m[3]);
+  }
+  return ids;
+}
+
+function body(req) {
+  return new Promise((ok, bad) => {
+    let d = "";
+    req.on("data", (c) => { d += c; if (d.length > 1e6) req.destroy(); });
+    req.on("end", () => { try { ok(JSON.parse(d || "{}")); } catch (e) { bad(e); } });
+  });
+}
+const send = (res, code, type, data) => { res.writeHead(code, { "Content-Type": type, "Cache-Control": "no-store" }); res.end(data); };
+
+async function handle(req, res) {
+  try {
+    if (req.method === "GET" && (req.url === "/tests/" || req.url === "/tests")) return send(res, 200, "text/html; charset=utf-8", PAGE);
+    if (req.method === "GET" && req.url === "/api/plan") {
+      const mtime = fs.statSync(PLAN).mtimeMs;
+      return send(res, 200, "application/json", JSON.stringify({ mtime, sections: parsePlan(), results: readResults() }));
+    }
+    if (req.method === "POST" && req.url === "/api/result") {
+      const { key, status, note, kind } = await body(req);
+      if (typeof key !== "string" || key.length > 300) return send(res, 400, "text/plain", "bad key");
+      const r = readResults();
+      const bucket = kind === "section" ? (r.sections = r.sections || {}) : (r.tests = r.tests || {});
+      const s = ["pass", "fail", "skip", ""].includes(status) ? status : "";
+      const n = typeof note === "string" ? note : "";   // no length cap (owner, 2026-11-22: a 4000 cap cut a note); body() still caps a request at 1 MB
+      if (!s && !n.trim()) delete bucket[key];
+      else bucket[key] = { status: s, note: n, at: new Date().toISOString() };
+      writeResults(r);
+      log(kind === "section" ? "section note" : (s || "note"), "-", key);
+      return send(res, 200, "application/json", "{}");
+    }
+    return false;   // not a tests route
+  } catch (e) {
+    log("error:", e.message);
+    send(res, 500, "text/plain", e.message);
+  }
+}
+
+const PAGE = `<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Tests Pending</title>
+<style>
+:root{--bg:#f6f6f4;--card:#fff;--ink:#1d1f22;--mute:#6a6f76;--line:#dcdcd8;--pass:#1f8a4c;--fail:#c53a32;--skip:#8a6d1f;--acc:#3d5afe}
+@media (prefers-color-scheme:dark){:root{--bg:#16181b;--card:#1f2226;--ink:#e6e6e3;--mute:#9aa0a7;--line:#33373d;--pass:#4cc57e;--fail:#ff7468;--skip:#d9b55a;--acc:#8c9eff}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 "Segoe UI",system-ui,sans-serif}
+header{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 16px;display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+h1{font-size:16px;margin:0}.stat{color:var(--mute)}.stat b{color:var(--ink)}label{color:var(--mute);cursor:pointer}
+main{padding:12px 16px 60px;max-width:1500px;margin:0 auto}
+section{background:var(--card);border:1px solid var(--line);border-radius:8px;margin:0 0 16px;padding:12px 14px}
+h2{font-size:15px;margin:0 0 4px}.intro{color:var(--mute);margin:0 0 8px;font-size:13px}.closed{opacity:.6}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;vertical-align:top;padding:6px;border-top:1px solid var(--line)}
+th{color:var(--mute);font-weight:600}td.id{font-weight:700;white-space:nowrap}
+td.res{width:300px}.btns{display:flex;gap:4px;margin-bottom:4px}
+button{font:inherit;font-size:12px;padding:3px 9px;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:5px;cursor:pointer}
+button.on.pass{background:var(--pass);border-color:var(--pass);color:#fff}button.on.fail{background:var(--fail);border-color:var(--fail);color:#fff}button.on.skip{background:var(--skip);border-color:var(--skip);color:#fff}
+textarea{width:100%;min-height:34px;resize:vertical;font:inherit;font-size:12px;padding:4px 6px;border:1px solid var(--line);border-radius:5px;background:var(--bg);color:var(--ink)}
+tr.pass td.id{color:var(--pass)}tr.fail td.id{color:var(--fail)}tr.skip td.id{color:var(--skip)}
+code{font:12px Consolas,monospace;background:var(--bg);padding:0 3px;border-radius:3px}.round{font-weight:600;margin:10px 0 4px}
+.secnote{margin-top:8px}.secnote span{color:var(--mute);font-size:12px}#saved{color:var(--pass);font-size:12px;min-width:60px}
+@media (max-width:800px){table,tbody,tr,td{display:block}thead{display:none}td.res{width:auto}tr{border-top:1px solid var(--line);padding:4px 0}td{border:0;padding:2px 0}}
+</style></head><body>
+<header><h1 id="tbh">Tests Pending</h1><span class="stat" id="stat"></span>
+<label><input type="checkbox" id="all"> show closed sections</label><span id="saved"></span></header>
+<main id="main">Loading…</main>
+<script>
+let data=null,mtime=0;if(window.self!==window.top)document.addEventListener('DOMContentLoaded',()=>{const h=document.getElementById('tbh');if(h)h.remove()});const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const md=s=>esc(s).replace(/\\*\\*(.+?)\\*\\*/g,"<b>$1</b>").replace(/\`(.+?)\`/g,"<code>$1</code>");
+try{$("#all").checked=localStorage.getItem("tb-all")==="1"}catch(e){}
+$("#all").onchange=()=>{try{localStorage.setItem("tb-all",$("#all").checked?"1":"0")}catch(e){}render()};
+async function save(key,status,note,kind){
+  await fetch("/api/result",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({key,status,note,kind})});
+  $("#saved").textContent="saved";setTimeout(()=>$("#saved").textContent="",1200);
+}
+function row(r,head){
+  const res=data.results.tests[r.key]||{status:"",note:""};
+  const tr=document.createElement("tr");tr.className=res.status;
+  tr.innerHTML='<td class="id">'+esc(r.id)+'</td>'+r.cols.map(c=>'<td>'+md(c)+'</td>').join("")+
+    '<td class="res"><div class="btns">'+["pass","fail","skip"].map(s=>'<button class="'+s+(res.status===s?" on":"")+'" data-s="'+s+'">'+s+'</button>').join("")+
+    '</div><textarea placeholder="What you saw / why it failed">'+esc(res.note)+'</textarea></td>';
+  const ta=tr.querySelector("textarea");let t;
+  tr.querySelectorAll("button").forEach(b=>b.onclick=()=>{
+    const cur=(data.results.tests[r.key]||{}).status, s=cur===b.dataset.s?"":b.dataset.s;
+    data.results.tests[r.key]={status:s,note:ta.value};save(r.key,s,ta.value);render();
+  });
+  ta.oninput=()=>{clearTimeout(t);t=setTimeout(()=>{const s=(data.results.tests[r.key]||{}).status||"";
+    data.results.tests[r.key]={status:s,note:ta.value};save(r.key,s,ta.value)},500)};
+  return tr;
+}
+function render(){
+  const all=$("#all").checked,main=$("#main");main.innerHTML="";let open=0,done=0;
+  for(const s of data.sections.slice().reverse()){   // newest batch first
+    if(!s.open&&!all)continue;
+    const el=document.createElement("section");if(!s.open)el.className="closed";
+    el.innerHTML='<h2>'+md(s.title)+'</h2>'+(s.intro?'<p class="intro">'+md(s.intro)+'</p>':"");
+    for(const t of s.tables){
+      if(!t.open&&!all)continue;
+      if(t.intro)el.insertAdjacentHTML("beforeend",'<div class="round">'+md(t.intro)+'</div>');
+      const tb=document.createElement("table");
+      tb.innerHTML='<thead><tr><th>ID</th>'+t.head.map(h=>'<th>'+md(h)+'</th>').join("")+'<th>Result</th></tr></thead>';
+      const body=document.createElement("tbody");
+      for(const r of t.rows){if(r.done&&!all)continue;body.appendChild(row(r,t.head));if(t.open&&s.open&&!r.done){open++;if((data.results.tests[r.key]||{}).status)done++;}}
+      tb.appendChild(body);el.appendChild(tb);
+    }
+    const sk=s.title,sn=(data.results.sections[sk]||{}).note||"";
+    el.insertAdjacentHTML("beforeend",'<div class="secnote"><span>Notes for this batch (polish, ideas, anything not tied to one test)</span><textarea>'+esc(sn)+'</textarea></div>');
+    const ta=el.querySelector(".secnote textarea");let tm;
+    ta.oninput=()=>{clearTimeout(tm);tm=setTimeout(()=>{data.results.sections[sk]={note:ta.value};save(sk,"",ta.value,"section")},500)};
+    main.appendChild(el);
+  }
+  if(!main.children.length)main.textContent="No open tests.";
+  $("#stat").innerHTML="<b>"+done+"</b> of <b>"+open+"</b> open tests marked";
+}
+async function poll(){
+  try{
+    const busy=document.activeElement&&document.activeElement.tagName==="TEXTAREA";
+    const d=await (await fetch("/api/plan")).json();
+    if(!data||(d.mtime!==mtime&&!busy)){data=d;mtime=d.mtime;render();}
+  }catch(e){$("#stat").textContent="Workbench stopped (run tools/workbench.cmd again)";}
+  setTimeout(poll,2000);
+}
+poll();
+</script></body></html>`;
+
+module.exports = { handle, parsePlan, readResults };

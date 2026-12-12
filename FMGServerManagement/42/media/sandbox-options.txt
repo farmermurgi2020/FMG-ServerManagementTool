@@ -16,6 +16,16 @@ option FMGServerManagement.FeedRare
     translation = FMGServerManagement_FeedRare,
 }
 
+option FMGServerManagement.TimeZone
+{
+    type = integer,
+    min = -12,
+    max = 14,
+    default = 0,
+    page = FMGServerManagement,
+    translation = FMGServerManagement_TimeZone,
+}
+
 option FMGServerManagement.Theme
 {
     type = enum,

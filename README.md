@@ -2,7 +2,7 @@
 
 A Project Zomboid **Build 42** multiplayer mod with server tools in one place.
 
-**Version 0.1.0 (alpha, not tested in game yet).**
+**Version 0.1.1 (alpha). Season tracking tested on a locally hosted server, Build 42.22.2 (2026-12-12); not yet on a dedicated server.**
 
 ## Season achievements (FMG-RNGesus)
 With [FMG-RNGesus](https://steamcommunity.com/sharedfiles/filedetails/?id=3842780032) on the server, the mod counts every

@@ -4,10 +4,11 @@ Project Zomboid Build 42 server mod. Conventions and workflow: the owner's `pz-b
 
 - Mod ID: `FMGServerManagement` (never change it). Workshop ID: not uploaded yet.
 - Repo layout: `FMGServerManagement/` is the mod (copy it to `Zomboid/mods` to test); `tools/workbench.js` is the
-  local approval page for the Discord poster designs (`tools/workbench.cmd`, port 4321); `docs/` holds approvals and
-  the test plan. Server art (`tools/workbench/local-art/`) is git-ignored: never commit it.
+  local Workbench (`tools/workbench.cmd`, port 4321), laid out like the FMG-RNGesus one: Approvals (poster designs),
+  Tests Pending (open tests from `docs/TEST-PLAN.md`, marks in git-ignored `docs/test-results.json`), Test History
+  (`docs/test-history.json`). `docs/` holds approvals, the test plan and history. Server art (`tools/workbench/local-art/`) is git-ignored: never commit it.
 - Public repo: no server names, addresses, passwords, Discord IDs or webhook URLs anywhere in it.
-- Tested build: not tested in game yet (written against 42.22.2 stable; storage calls work on 42.23 too).
+- Tested build: 42.22.2, locally hosted server (test batches 1 and 2, 2026-12-12, mod 0.1.1); not yet on a dedicated server. Storage calls work on 42.23 too.
 - Needs multiplayer (hosted or dedicated). FMG-RNGesus is optional: without it, achievements are not tracked.
 
 ## How it fits together
@@ -25,7 +26,9 @@ Project Zomboid Build 42 server mod. Conventions and workflow: the owner's `pz-b
 - 2026-12-12: Helper set up like the Soft Reset Tool: public template + private copy for the owner's server. Why: owner's call, proven setup.
 - 2026-12-12: Posters are drawn only when something changes them (handoff, Most Aura top 3, a first, season end), never on a timer. Why: owner's call.
 - 2026-12-12: Leaderboard: Most Aura top 3 on top (achievement counts with N grey, R blue, L orange, M purple; points not shown), 4 RNGesus titles top 3 each with the holder crowned, Firsts of the Season. Why: owner's design.
-- 2026-12-12: Most Aura points: Normal 1, Rare 2, Legendary 4, Mythic 8; each achievement once per player per season; a title counts only while held. Why: owner's call.
+- 2026-12-12: Most Aura points: Normal 1, Rare 2, Legendary 4, Mythic 8; a title counts only while held. Why: owner's call.
+- 2026-12-12 (Batch 1 S7): item achievements count and post once per item (Age of Copper on 10 weapons = 10 points, 10 feed posts); other achievements once per player per season. Why: owner, each item earns its own achievement. Replaces "each achievement once per player per season".
+- 2026-12-12 (Batch 1 S4): a season can start mid-season with its real start date (YYYY-MM-DD); season day N = real-world days (time zone sandbox option), not in-game days; achievements from before the mod was added are not rebuilt. Why: owner, the helper posts at the end of each real day.
 - 2026-12-12: Firsts of the Season = only the 3 server-first achievements (Golem Breaker, Mark of Cain, Ten Plagues). Why: owner's call. Rejected: first of every achievement.
 - 2026-12-12: Feed keeps the last 100 posts (unlocks and handoffs together) and deletes older ones. Legendary / Mythic always post; Normal and Rare only by sandbox option (default off). Why: owner's call.
 - 2026-12-12: Achievement text = title + requirement only, never the Aura FX rewards; achievements earned on an item name the item (its custom name when renamed). Why: owner's call.

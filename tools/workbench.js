@@ -1,7 +1,11 @@
-// FMG Server Management Tool Workbench: local approval page for the Discord poster designs.
+// FMG Server Management Tool Workbench: poster approvals and tests, laid out like the FMG-RNGesus Workbench.
 //   node tools/workbench.js        (or double-click tools/workbench.cmd)
-// Opens http://127.0.0.1:4321 in the browser. Only this PC can reach it.
-//   /                 poster mockups (tools/workbench/mockups.html), both themes
+// Opens http://127.0.0.1:4321 in the browser. Only this PC can reach it. Tabs (tools/workbench/shell.html):
+//   Approvals      poster mockups (tools/workbench/mockups.html at /approvals/), both themes
+//   Tests Pending  the open tests from docs/TEST-PLAN.md (tools/workbench/tests.js; results to docs/test-results.json,
+//                  git-ignored)
+//   Test History   one line per closed test batch (docs/test-history.json)
+// tests.js is loaded fresh on every request, so a Workbench left running picks up changes without a restart.
 //   /art/<file>       server art kept out of the repo (tools/workbench/local-art/, git-ignored)
 //   /api/approvals    GET / POST the owner's verdicts and notes (docs/approvals.json)
 const http = require("http");
@@ -15,6 +19,13 @@ const ART = path.join(__dirname, "workbench", "local-art");
 // RNGesus gem socket layers (FMG's own art, copied from FMG_RNGesus media/ui/FMG_RNGesus/aura_*.png)
 const GEMS = path.join(__dirname, "workbench", "gems");
 const APPROVALS = path.join(__dirname, "..", "docs", "approvals.json");
+const SHELL = path.join(__dirname, "workbench", "shell.html");
+const TESTS = path.join(__dirname, "workbench", "tests.js");
+const HISTORY = path.join(__dirname, "..", "docs", "test-history.json");
+function fresh(file) {
+  delete require.cache[require.resolve(file)];
+  return require(file);
+}
 const log = (...a) => console.log("[workbench]", ...a);
 const TYPES = { ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".svg": "image/svg+xml", ".webp": "image/webp" };
 
@@ -26,10 +37,20 @@ function readApprovals() {
   try { return JSON.parse(fs.readFileSync(APPROVALS, "utf8")); } catch { return { items: {} }; }
 }
 
-const server = http.createServer((req, res) => {
+const server = http.createServer(async (req, res) => {
   const url = decodeURIComponent(req.url.split("?")[0]);
   try {
-    if (url === "/") return send(res, 200, "text/html; charset=utf-8", fs.readFileSync(PAGE));
+    if (url === "/") return send(res, 200, "text/html; charset=utf-8", fs.readFileSync(SHELL));
+    if (url === "/approvals/" || url === "/approvals") return send(res, 200, "text/html; charset=utf-8", fs.readFileSync(PAGE));
+    if (url === "/api/history") {
+      let h = { batches: [] };
+      try { h = JSON.parse(fs.readFileSync(HISTORY, "utf8")); } catch (e) { log("no history yet:", e.message); }
+      return send(res, 200, "application/json", JSON.stringify(h));
+    }
+    if (url === "/tests/" || url === "/tests" || url === "/api/plan" || url === "/api/result") {
+      const handled = await fresh(TESTS).handle(req, res);
+      if (handled !== false) return;
+    }
     if (url.startsWith("/art/") || url.startsWith("/gems/")) {
       const name = path.basename(url);
       const file = path.join(url.startsWith("/gems/") ? GEMS : ART, name);

@@ -1,7 +1,7 @@
 -- FMG Server Management Tool: client commands and English names.
 --   Commands (managers only: role capability ChangeAndReloadServerOptions, or access level "admin"):
 --     state                      -> reply "state" with the season, outbox and hook status
---     start { server, number, freeFirsts }
+--     start { server, number, freeFirsts, startDate }   (startDate "YYYY-MM-DD" for a mid-season start, blank = today)
 --     finish                     (ends the running season)
 --     test                       (puts a test event in the outbox, to check the files reach the helper)
 --   Names: a dedicated server has no translations, so the English achievement titles, requirements and item names
@@ -43,7 +43,7 @@ local function askNames(force)
     local st = S.get()
     -- the first time (or after an RNGesus update adds achievements) ask for every achievement at once
     for _, id in ipairs(allAchIds()) do if not st.names.ach[id] then T.needAch[id] = true end end
-    if not next(T.needAch) and not next(T.needItems) then return end
+    if not SM.hasAny(T.needAch) and not SM.hasAny(T.needItems) then return end
     local players = online()
     if #players == 0 then return end
     local pick
@@ -129,6 +129,7 @@ local function stateFor()
         namesAch = count(st.names.ach), namesAchTotal = #allAchIds(), namesItems = count(st.names.items),
         namesPending = count(T.needAch) + count(T.needItems),
         folder = getModStorage and "Zomboid/mod_storage/fmgservermanagement" or "Zomboid/Lua",
+        today = SM.dateText(SM.today()), zone = tonumber(SM.sandbox("TimeZone", 0)) or 0,
         feedNormal = SM.sandbox("FeedNormal", false) == true, feedRare = SM.sandbox("FeedRare", false) == true,
         last = {}, history = {},
     }
@@ -136,6 +137,7 @@ local function stateFor()
         local ach = 0
         for _, p in pairs(season.players or {}) do ach = ach + count(p.ach) end
         out.season = { server = season.server, number = season.number, day = T.seasonDay(season),
+                       since = SM.dateText(tonumber(season.startDate) or SM.dayIndex(season.startMs or 0)),
                        players = count(season.players), achievements = ach }
     end
     for i = #st.outbox, math.max(1, #st.outbox - 5), -1 do
@@ -156,7 +158,16 @@ local function validStart(args)
     if not server then return nil, "Enter a server name (up to 40 characters)." end
     local n = tonumber(args.number)
     if not n or n ~= n or n ~= math.floor(n) or n < 1 or n > 999 then return nil, "The season number must be a whole number from 1 to 999." end
-    return { server = server, number = n, freeFirsts = args.freeFirsts == true }
+    local startDate = nil
+    local text = type(args.startDate) == "string" and args.startDate:gsub("^%s+", ""):gsub("%s+$", "") or ""
+    if text ~= "" then
+        startDate = SM.parseDate(text)
+        if not startDate then return nil, "The start date must be a real date written YYYY-MM-DD, e.g. " .. SM.dateText(SM.today()) .. "." end
+        if startDate > SM.today() then return nil, "The start date can't be in the future (today is " .. SM.dateText(SM.today()) .. ")." end
+        if startDate < SM.today() - 366 then return nil, "The start date can be at most a year ago." end
+        if startDate == SM.today() then startDate = nil end
+    end
+    return { server = server, number = n, freeFirsts = args.freeFirsts == true, startDate = startDate }
 end
 
 Events.OnClientCommand.Add(function(module, command, player, args)
@@ -179,7 +190,7 @@ Events.OnClientCommand.Add(function(module, command, player, args)
     elseif command == "start" then
         local a, why = validStart(args)
         local ok, msg
-        if a then ok, msg = T.start(a.server, a.number, a.freeFirsts, name) else ok, msg = false, why end
+        if a then ok, msg = T.start(a.server, a.number, a.freeFirsts, name, a.startDate) else ok, msg = false, why end
         reply(player, "result", { ok = ok, message = msg })
         reply(player, "state", stateFor())
     elseif command == "finish" then

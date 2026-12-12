@@ -10,3 +10,6 @@ Desktop.ini
 .vscode/
 *.tmp
 *.bak
+
+# Workbench test marks (copied into TEST-PLAN.md Result lines, then cleared)
+docs/test-results.json

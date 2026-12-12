@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FMG Server Management Workbench</title>
+<!-- FMG Server Management Workbench shell (tools/workbench.js), same layout as the FMG-RNGesus Workbench: Approvals
+     (poster mockups) and Tests Pending each in their own frame; Test History reads docs/test-history.json. -->
+<style>
+:root{--bg:#16181b;--card:#1f2226;--ink:#e6e6e3;--mute:#9aa0a7;--line:#33373d;--acc:#f0b429;--pass:#4cc57e;--fail:#ff7468;--skip:#d9b55a}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#f6f6f4;--card:#fff;--ink:#1d1f22;--mute:#6a6f76;--line:#dcdcd8;--acc:#b7791f;--pass:#1f8a4c;--fail:#c53a32;--skip:#8a6d1f}}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:14px/1.45 "Segoe UI",system-ui,sans-serif;display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:18px;padding:8px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+h1{font-size:16px;margin:0;color:var(--acc);font-weight:700}
+nav{display:flex;gap:4px}
+nav button{font:inherit;background:transparent;color:var(--mute);border:0;border-bottom:2px solid transparent;padding:6px 12px;cursor:pointer}
+nav button.on{color:var(--ink);border-bottom-color:var(--acc)}
+nav .count{display:inline-block;min-width:18px;margin-left:6px;padding:0 6px;border-radius:9px;background:var(--line);color:var(--ink);font-size:12px;text-align:center}
+#status{margin-left:auto;color:var(--mute);font-size:12px}
+main{flex:1;min-height:0;position:relative}
+iframe{border:0;width:100%;height:100%;display:block;background:var(--bg)}
+.pane{position:absolute;inset:0}
+.hidden{display:none}
+#history{overflow:auto;padding:16px}
+#history .wrap{max-width:1100px;margin:0 auto}
+#history p.note{color:var(--mute);margin:0 0 12px;font-size:13px}
+.batch{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin-bottom:10px}
+.batch h2{font-size:14px;margin:0 0 4px}
+.meta{color:var(--mute);font-size:12px;margin-bottom:6px;display:flex;gap:12px;flex-wrap:wrap}
+.meta b.pass{color:var(--pass)}.meta b.fail{color:var(--fail)}.meta b.skip{color:var(--skip)}
+.batch p{margin:0;font-size:13px}
+@media (max-width:700px){header{gap:8px}#status{margin-left:0;width:100%}}
+</style>
+</head>
+<body>
+<header>
+  <h1>FMG Server Management Workbench</h1>
+  <nav>
+    <button data-tab="approvals">Approvals</button>
+    <button data-tab="tests">Tests Pending<span class="count" id="nTests">·</span></button>
+    <button data-tab="history">Test History<span class="count" id="nHist">·</span></button>
+  </nav>
+  <span id="status"></span>
+</header>
+<main>
+  <div class="pane hidden" id="approvals"><iframe title="Approvals" data-src="/approvals/"></iframe></div>
+  <div class="pane hidden" id="tests"><iframe title="Tests Pending" data-src="/tests/"></iframe></div>
+  <div class="pane hidden" id="history"><div class="wrap" id="hlist">Loading…</div></div>
+</main>
+<script>
+"use strict";
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+function show(tab) {
+  for (const b of document.querySelectorAll("nav button")) b.classList.toggle("on", b.dataset.tab === tab);
+  for (const p of document.querySelectorAll(".pane")) p.classList.toggle("hidden", p.id !== tab);
+  const f = document.querySelector("#" + tab + " iframe");
+  if (f && !f.src) f.src = f.dataset.src;   // load a board the first time its tab opens
+  try { localStorage.setItem("wb-tab", tab); } catch (e) {}
+  if (tab === "history") loadHistory();
+}
+for (const b of document.querySelectorAll("nav button")) b.onclick = () => show(b.dataset.tab);
+let start = "tests";
+try { start = localStorage.getItem("wb-tab") || start; } catch (e) {}
+if (["approvals", "tests", "history"].includes(location.hash.slice(1))) start = location.hash.slice(1);   // /#history opens that tab
+show(start);
+
+function when(iso) {
+  const d = new Date(iso);
+  return isNaN(d) ? iso : d.toLocaleString(undefined, { year: "numeric", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
+}
+async function loadHistory() {
+  try {
+    const h = await (await fetch("/api/history")).json();
+    const list = (h.batches || []).slice().reverse();   // newest first
+    $("#nHist").textContent = list.length;
+    $("#hlist").innerHTML = '<p class="note">One line per closed test batch, newest first. Claude adds a batch each time it records your results in TEST-PLAN.md.</p>' +
+      (list.length ? list.map((b) => '<div class="batch"><h2>' + esc(b.section) + '</h2><div class="meta"><span>' + esc(when(b.closed)) + (b.approx ? " (approx.)" : "") +
+        '</span><span>v' + esc(b.version || "?") + '</span><span><b class="pass">' + (b.pass || 0) + ' passed</b></span><span><b class="fail">' + (b.fail || 0) +
+        ' failed</b></span><span><b class="skip">' + (b.skip || 0) + ' skipped</b></span></div><p>' + esc(b.summary || "") + '</p></div>').join("")
+        : "No batches yet.");
+  } catch (e) { $("#hlist").textContent = "Couldn't read the history: " + e.message; }
+}
+// open-test count on the tab and a heartbeat, so a stopped Workbench is obvious
+async function poll() {
+  try {
+    const d = await (await fetch("/api/plan")).json();
+    let open = 0, marked = 0;
+    for (const s of d.sections) if (s.open) for (const t of s.tables) if (t.open) for (const r of t.rows) if (!r.done) {
+      open++; if ((d.results.tests[r.key] || {}).status) marked++;
+    }
+    $("#nTests").textContent = open;
+    $("#status").textContent = open ? marked + " of " + open + " open tests marked" : "no open tests";
+  } catch (e) { $("#status").textContent = "Workbench stopped: run tools/workbench.cmd again"; }
+  setTimeout(poll, 3000);
+}
+poll();
+loadHistory();
+</script>
+</body>
+</html>

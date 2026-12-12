@@ -3,7 +3,7 @@ FMGServerManagement = FMGServerManagement or {}
 local SM = FMGServerManagement
 
 SM.MODULE = "FMGServerManagement"
-SM.VERSION = "0.1.0"
+SM.VERSION = "0.1.1"
 
 -- file names in the mod's storage folder (Build 42.22: Zomboid/Lua; 42.23: Zomboid/mod_storage/fmgservermanagement,
 -- which still reads a file from Zomboid/Lua until the mod first writes it there)
@@ -65,6 +65,68 @@ function SM.nowMs()
     local ok, v = pcall(getTimestampMs)
     if ok and v then return v end
     return 0
+end
+
+-- true when a table has any entry (next() doesn't exist in the game's Lua: Batch 1 test S3, 2026-12-12)
+function SM.hasAny(t)
+    if type(t) ~= "table" then return false end
+    for _ in pairs(t) do return true end
+    return false
+end
+
+-- Real-world days (owner, 2026-12-12: season day N counts real days, the helper posts at the end of the day).
+-- Days turn over at midnight of the sandbox time zone (hours from UTC, e.g. -5 for Eastern Standard Time).
+local DAY_MS = 86400000
+local function zoneMs()
+    local h = tonumber(SM.sandbox("TimeZone", 0)) or 0
+    if h ~= h or h < -12 or h > 14 then h = 0 end
+    return h * 3600000
+end
+-- day number since 1970-01-01 in the server's time zone
+function SM.dayIndex(ms) return math.floor(((tonumber(ms) or 0) + zoneMs()) / DAY_MS) end
+function SM.today() return SM.dayIndex(SM.nowMs()) end
+-- midnight (time zone) that starts the day, in ms
+function SM.dayStartMs(day) return day * DAY_MS - zoneMs() end
+
+local floor = math.floor
+local function daysFromCivil(y, m, d)
+    if m <= 2 then y = y - 1 end
+    local era = floor(y / 400)
+    local yoe = y - era * 400
+    local mp = m > 2 and m - 3 or m + 9
+    local doy = floor((153 * mp + 2) / 5) + d - 1
+    local doe = yoe * 365 + floor(yoe / 4) - floor(yoe / 100) + doy
+    return era * 146097 + doe - 719468
+end
+local function civilFromDays(z)
+    z = z + 719468
+    local era = floor(z / 146097)
+    local doe = z - era * 146097
+    local yoe = floor((doe - floor(doe / 1460) + floor(doe / 36524) - floor(doe / 146096)) / 365)
+    local doy = doe - (365 * yoe + floor(yoe / 4) - floor(yoe / 100))
+    local mp = floor((5 * doy + 2) / 153)
+    local d = doy - floor((153 * mp + 2) / 5) + 1
+    local m = mp < 10 and mp + 3 or mp - 9
+    local y = yoe + era * 400
+    if m <= 2 then y = y + 1 end
+    return y, m, d
+end
+local function pad(n, w) local s = tostring(n); while #s < w do s = "0" .. s end; return s end
+-- "YYYY-MM-DD" for a day number
+function SM.dateText(day)
+    local y, m, d = civilFromDays(day)
+    return pad(y, 4) .. "-" .. pad(m, 2) .. "-" .. pad(d, 2)
+end
+-- day number for "YYYY-MM-DD", or nil when it isn't a real date
+function SM.parseDate(s)
+    if type(s) ~= "string" then return nil end
+    local y, m, d = s:match("^%s*(%d%d%d%d)%-(%d%d?)%-(%d%d?)%s*$")
+    y, m, d = tonumber(y), tonumber(m), tonumber(d)
+    if not y or m < 1 or m > 12 or d < 1 or d > 31 then return nil end
+    local day = daysFromCivil(y, m, d)
+    local y2, m2, d2 = civilFromDays(day)
+    if y2 ~= y or m2 ~= m or d2 ~= d then return nil end   -- e.g. 2026-02-30
+    return day
 end
 
 -- in-game day number of the world (day 1 = first day)
