@@ -15,15 +15,16 @@ Project Zomboid Build 42 server mod. Conventions and workflow: the owner's `pz-b
 - The mod is Lua only (no Java). It counts FMG-RNGesus achievements per season, keeps the board (Most Aura top 3,
   4 titles top 3, Firsts of the Season) and writes events to files in its storage folder
   (42.22: `Zomboid/Lua`, 42.23: `Zomboid/mod_storage/fmgservermanagement`).
-- A Discord helper outside the game (planned, RM-2) reads those files over SFTP, draws the posters from the
-  Workbench designs and posts them through webhooks. Same setup as the Soft Reset Tool: a public template here and
-  a private copy for the owner's server.
+- Discord (planned, RM-2): a separate Workshop add-on mod with a ZombieBuddy JAR reads those files on the game
+  server, draws the posters (Java redraw of the Workbench designs) and posts them through webhooks. The probe
+  test passed on the dedicated server (2026-12-12); see Decisions.
 - RNGesus is hooked from outside (Aura.unlock, AuraAch.earnClaim, AuraAch.checkBoard), from OnServerStarted.
 
 ## Decisions
 - 2026-12-12: Discord through webhooks, 3 channels: The Pantheon (leaderboard), the achievement feed, Hall of Legends (one poster per finished season; renamed 2026-12-12, was The Ascendants). Why: owner's design.
-- 2026-12-12: No Java in this mod. Lua can't post to Discord, draw pictures or read Discord, so an outside helper does that (posts within a few minutes). Why: owner doesn't want the mod to depend on Java. Rejected: ZombieBuddy JAR inside the mod.
-- 2026-12-12: Helper set up like the Soft Reset Tool: public template + private copy for the owner's server. Why: owner's call, proven setup.
+- 2026-12-12: No Java in this mod. Lua can't post to Discord, draw pictures or read Discord, so an outside helper does that (posts within a few minutes). Why: owner doesn't want the mod to depend on Java. Rejected: ZombieBuddy JAR inside the mod. **Narrowed the same day (RM-2): the main mod stays Lua only; Discord moves to a separate Java add-on, see below.**
+- 2026-12-12: Helper set up like the Soft Reset Tool: public template + private copy for the owner's server. Why: owner's call, proven setup. **Replaced the same day, see next line.**
+- 2026-12-12 (RM-2): Java allowed for Discord only, as a separate add-on mod on the Workshop (players need every mod in `Mods=`), JAR in the plain `media/java/` path; its Main waits for `GameServer.server` / `GameClient.client` and does nothing on players' PCs (players get ZombieBuddy's approval pop-up per JAR version, like RNGesus). Not `media/java/server/`: ZombieBuddy checks isServer() before the game sets it and skips that path on a dedicated server (probe, 2026-12-12). The main mod stays Lua only. Posters are redrawn in Java and re-approved in the Workbench next to the HTML designs. Webhook URLs and private art live in a folder on the server, never in the mod, sandbox options or repo. Why: owner doesn't want to spend GitHub Actions minutes (Soft Reset uses them; a 5-minute cadence would need ~8,640 min/month); posts go out in seconds. Rejected: GitHub Actions helper every 30 min, a Windows scheduled task on the owner's PC. Probe passed on the dedicated server 2026-12-12: webhook post with picture (200) and delete (204) work, Java draws headless on Linux with a bundled font (server has only 8 system fonts, so bundle all 4 design fonts); edit untested (probe read the wrong message ID). Discord let about 5 webhook calls through in a burst.
 - 2026-12-12: Posters are drawn only when something changes them (handoff, Most Aura top 3, a first, season end), never on a timer. Why: owner's call.
 - 2026-12-12: Leaderboard: Most Aura top 3 on top (achievement counts with N grey, R blue, L orange, M purple; points not shown), 4 RNGesus titles top 3 each with the holder crowned, Firsts of the Season. Why: owner's design.
 - 2026-12-12: Most Aura points: Normal 1, Rare 2, Legendary 4, Mythic 8; a title counts only while held. Why: owner's call.
