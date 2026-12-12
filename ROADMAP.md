@@ -4,7 +4,6 @@ Current version: 0.1.0
 
 ## In progress
 - [ ] RM-1 RNGesus achievement seasons: counting, board, firsts, events outbox, season window (feature) – Lua part written, test batch 1
-- [ ] RM-3 Discord poster designs: The Pantheon, feed and handoff cards, Hall of Legends, two themes (feature) – Workbench: leaderboards and feed cards approved 2026-12-12; Hall of Legends rename and Thunderdome handoff card open
 ## Planned
 - [ ] RM-2 Discord helper: reads the outbox over SFTP, draws posters, posts / edits / deletes through webhooks; public template + private copy (feature)
 - [ ] RM-4 Discord tagging: in-game link code, `!link` in the Discord chat channel read by the helper (feature)
@@ -14,6 +13,7 @@ Current version: 0.1.0
 - [ ] RM-8 Replace ForestClean: admin clears trees, bushes and loot in a radius (feature)
 ## Ideas
 ## Done
+- [x] RM-3 Discord poster designs: The Pantheon, feed and handoff cards, Hall of Legends, Default + Thunderdome themes (feature) – designs approved 2026-12-12 (Workbench); built by the helper, RM-2
 
 ## Mod compatibility
 | Mod | Workshop ID | Status | Notes | Work item |

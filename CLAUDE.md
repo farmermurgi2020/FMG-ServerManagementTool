@@ -35,3 +35,4 @@ Project Zomboid Build 42 server mod. Conventions and workflow: the owner's `pz-b
 - 2026-12-12: Absorb PhunServer, Safe User Login, Map All Known Fix and ForestClean into this mod; keep PhunLib (PhunSprinters uses it); don't merge FMG Vehicle Zoning or the Soft Reset Tool. Why: owner's call.
 - 2026-12-12: Admin rights = role capability ChangeAndReloadServerOptions (or access level "admin"). Why: custom roles fail an access-level compare in 42.22.
 - 2026-12-12: The Thunderdome theme ships in the public mod; any server can use it, the poster name is the server name typed at season start. The server name may appear in the public repo, never IPs or credentials. Why: owner's call. Rejected: renaming the public theme to Arena.
+- 2026-12-12: Poster designs approved in the Workbench (both themes: The Pantheon, feed cards, handoff card, Hall of Legends). The helper (RM-2) draws exactly these designs. Why: owner's approval.
