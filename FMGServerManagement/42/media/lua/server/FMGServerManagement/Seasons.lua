@@ -59,6 +59,7 @@ function T.push(ev)
         ev.seasonDay = T.seasonDay(season)
     end
     ev.theme = SM.theme()
+    ev.tz = SM.zoneHours()
     table.insert(st.outbox, ev)
     while #st.outbox > SM.EVENTS_KEPT do table.remove(st.outbox, 1) end
     S.markDirty(true)
@@ -344,6 +345,7 @@ function T.refreshBoard()
     board.seasonDay = T.seasonDay(season)
     board.worldDay = SM.worldDay()
     board.ms = SM.nowMs()
+    board.tz = SM.zoneHours()
     if S.setBoard(board, text) then SM.log("board changed (rev " .. S.get().boardRev .. ")") end
 end
 
@@ -392,6 +394,7 @@ function T.finish(by)
     final.startDate = SM.dateText(tonumber(season.startDate) or SM.dayIndex(season.startMs or 0))
     final.endDate = SM.dateText(SM.today())
     final.endMs = SM.nowMs()
+    final.tz = SM.zoneHours()
     season.endMs = final.endMs
     season.endDay = SM.worldDay()
     season.endedBy = by

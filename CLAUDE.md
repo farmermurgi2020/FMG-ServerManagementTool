@@ -3,21 +3,25 @@
 Project Zomboid Build 42 server mod. Conventions and workflow: the owner's `pz-b42-modding` skill.
 
 - Mod ID: `FMGServerManagement` (never change it). Workshop ID: not uploaded yet.
-- Repo layout: `FMGServerManagement/` is the mod (copy it to `Zomboid/mods` to test); `tools/workbench.js` is the
+- Repo layout: `FMGServerManagement/` is the mod (copy it to `Zomboid/mods` to test); `FMGServerManagementDiscord/` is the Discord add-on (RM-2; Java source in
+  `java/src`, built by `tools/build-java.sh`, PC test runner `tools/discord-local.cmd`); `tools/workbench.js` is the
   local Workbench (`tools/workbench.cmd`, port 4321), laid out like the FMG-RNGesus one: Approvals (poster designs),
   Tests Pending (open tests from `docs/TEST-PLAN.md`, marks in git-ignored `docs/test-results.json`), Test History
   (`docs/test-history.json`). `docs/` holds approvals, the test plan and history. Server art (`tools/workbench/local-art/`) is git-ignored: never commit it.
 - Public repo: no server names, addresses, passwords, Discord IDs or webhook URLs anywhere in it.
 - Tested build: 42.22.2, locally hosted server (test batches 1 and 2, 2026-12-12, mod 0.1.1); not yet on a dedicated server. Storage calls work on 42.23 too.
+  Mod 0.1.2 (time zone in the board / events for the posters) and the Discord add-on 0.1.0 are built but **not tested yet** (test batch 3 from this PC, then batch 4 on the dedicated server).
 - Needs multiplayer (hosted or dedicated). FMG-RNGesus is optional: without it, achievements are not tracked.
 
 ## How it fits together
 - The mod is Lua only (no Java). It counts FMG-RNGesus achievements per season, keeps the board (Most Aura top 3,
   4 titles top 3, Firsts of the Season) and writes events to files in its storage folder
   (42.22: `Zomboid/Lua`, 42.23: `Zomboid/mod_storage/fmgservermanagement`).
-- Discord (planned, RM-2): a separate Workshop add-on mod with a ZombieBuddy JAR reads those files on the game
-  server, draws the posters (Java redraw of the Workbench designs) and posts them through webhooks. The probe
-  test passed on the dedicated server (2026-12-12); see Decisions.
+- Discord (RM-2, add-on 0.1.0 built, untested): the separate add-on mod `FMGServerManagementDiscord` (ZombieBuddy JAR,
+  Java source `java/src/fmg/smdiscord`) reads those files on the game server every 5 s, draws the posters (Java
+  redraw of the Workbench designs, `Poster.java`) and posts them through 3 webhooks (`Herald.java`); config, art and
+  `posted.json` live in `Zomboid/FMGServerManagementDiscord/` on the server. Events wait (in order) while a webhook
+  is missing or refused, so nothing is lost. The probe passed on the dedicated server (2026-12-12); see Decisions.
 - RNGesus is hooked from outside (Aura.unlock, AuraAch.earnClaim, AuraAch.checkBoard), from OnServerStarted.
 
 ## Decisions
@@ -39,4 +43,5 @@ Project Zomboid Build 42 server mod. Conventions and workflow: the owner's `pz-b
 - 2026-12-12: Absorb PhunServer, Safe User Login, Map All Known Fix and ForestClean into this mod; keep PhunLib (PhunSprinters uses it); don't merge FMG Vehicle Zoning or the Soft Reset Tool. Why: owner's call.
 - 2026-12-12: Admin rights = role capability ChangeAndReloadServerOptions (or access level "admin"). Why: custom roles fail an access-level compare in 42.22.
 - 2026-12-12: The Thunderdome theme ships in the public mod; any server can use it, the poster name is the server name typed at season start. The server name may appear in the public repo, never IPs or credentials. Why: owner's call. Rejected: renaming the public theme to Arena.
+- 2026-12-12 (RM-2 build): Add-on name "FMG Server Management - Discord", ID `FMGServerManagementDiscord`. On its first start on a server it skips the events already in the outbox and posts only the board. Webhook names and pictures are set by the owner in Discord (the add-on never overrides them; owner named them after the three Fates). Fonts Anton, Oswald, Cinzel, Inter (OFL) are committed in `java/res/fonts` and bundled in the JAR. Webhook URLs live only in config files outside the repo: the PC test copy at `%USERPROFILE%\.fmg-discord\config.json`, the server copy in `Zomboid/FMGServerManagementDiscord/`. Why: owner's answers, 2026-12-12.
 - 2026-12-12: Poster designs approved in the Workbench (both themes: The Pantheon, feed cards, handoff card, Hall of Legends). The helper (RM-2) draws exactly these designs. Why: owner's approval.

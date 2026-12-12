@@ -150,6 +150,7 @@ main{padding:24px;max-width:1400px;margin:0 auto}
   <button data-theme="thunder" class="on">Thunderdome theme</button>
   <button data-theme="default">Default theme</button>
   <button data-theme="names">Channel names</button>
+  <button data-theme="java">Java posters (RM-2)</button>
 </header>
 <main id="main"></main>
 
@@ -288,8 +289,27 @@ function apBox(id, help) {
 }
 function item(id, title, html, help) { return `<section class="item"><h2>${title}</h2><div>${html}</div>${apBox(id, help)}</section>`; }
 
+// RM-2: the add-on's Java drawings (tools/build-java.sh draws them from tools/poster-samples.json) next to the approved HTML
+function javaPage() {
+  const v = Date.now();
+  const pair = (html, w, h, png, s) => `<div style="display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap;margin-bottom:14px">
+    <div><div style="color:#949ba4;font-size:12px;margin-bottom:4px">HTML design (approved)</div><div class="scale" style="width:${w * s}px;height:${h * s}px"><div class="inner" style="transform:scale(${s})">${html}</div></div></div>
+    <div><div style="color:#949ba4;font-size:12px;margin-bottom:4px">Java (what the server posts)</div><a href="/java/${png}?v=${v}" target="_blank"><img src="/java/${png}?v=${v}" style="display:block;width:${w * s}px;height:${h * s}px;border-radius:6px" alt="${png} missing: run tools/build-java.sh"></a></div></div>`;
+  let out = `<div class="note">The add-on draws the posters in Java on the game server. Left: the HTML design you approved; right: the Java drawing of the same sample data (click to open full size).
+    Known differences: the handoff card shows no value under "Taken from" (the game sends only the new holder's value). Approve each when the Java one matches.</div>`;
+  for (const th of ["thunder", "default"]) {
+    const T = th === "thunder" ? "Thunderdome" : "Default (FMG)";
+    out += item(`java.${th}.leaderboard`, `${T}: The Pantheon`, pair(leaderboard(th), 1080, 1560, `${th}-leaderboard.png`, .38), "Same layout, fonts and colours as the approved poster?");
+    out += item(`java.${th}.feed`, `${T}: feed cards`, FEED.map(f => pair(feedCard(th, f), 1200, 630, `${th}-feed-${f.t}.png`, .34)).join(""), "Frames, gems, glow and text by tier as approved?");
+    out += item(`java.${th}.handoff`, `${T}: title handoff`, pair(handoffCard(th), 1200, 630, `${th}-handoff.png`, .34), "Handoff card as approved?");
+    out += item(`java.${th}.olympus`, `${T}: Hall of Legends`, pair(olympus(th), 1080, 1560, `${th}-olympus.png`, .38), "Season archive poster as approved?");
+  }
+  return out;
+}
+
 function render(theme) {
   const m = document.getElementById("main");
+  if (theme === "java") { m.innerHTML = javaPage(); return wire(); }
   if (theme === "names") {
     m.innerHTML = `<div class="note">Discord channel names: name first, purpose in brackets. If Discord refuses brackets in a name, the same words go in with dashes.</div>` +
       item("channels", "Proposed channel names", `<div class="dc" style="padding:16px;font-size:16px;line-height:2">
@@ -346,7 +366,7 @@ document.querySelectorAll("header.wb button").forEach(b => b.onclick = () => {
   render(b.dataset.theme);
 });
 fetch("/api/approvals").then(r => r.json()).then(d => { saved = d.items || {}; }).catch(() => {}).finally(() => {
-  const start = ["thunder", "default", "names"].includes(location.hash.slice(1)) ? location.hash.slice(1) : "thunder";
+  const start = ["thunder", "default", "names", "java"].includes(location.hash.slice(1)) ? location.hash.slice(1) : "thunder";
   document.querySelectorAll("header.wb button").forEach(x => x.classList.toggle("on", x.dataset.theme === start));
   render(start);
 });

@@ -3,7 +3,7 @@ FMGServerManagement = FMGServerManagement or {}
 local SM = FMGServerManagement
 
 SM.MODULE = "FMGServerManagement"
-SM.VERSION = "0.1.1"
+SM.VERSION = "0.1.2"
 
 -- file names in the mod's storage folder (Build 42.22: Zomboid/Lua; 42.23: Zomboid/mod_storage/fmgservermanagement,
 -- which still reads a file from Zomboid/Lua until the mod first writes it there)
@@ -77,10 +77,14 @@ end
 -- Real-world days (owner, 2026-12-12: season day N counts real days, the helper posts at the end of the day).
 -- Days turn over at midnight of the sandbox time zone (hours from UTC, e.g. -5 for Eastern Standard Time).
 local DAY_MS = 86400000
-local function zoneMs()
+-- hours from UTC (sandbox TimeZone); also sent to the Discord add-on so poster dates match (RM-2)
+function SM.zoneHours()
     local h = tonumber(SM.sandbox("TimeZone", 0)) or 0
     if h ~= h or h < -12 or h > 14 then h = 0 end
-    return h * 3600000
+    return h
+end
+local function zoneMs()
+    return SM.zoneHours() * 3600000
 end
 -- day number since 1970-01-01 in the server's time zone
 function SM.dayIndex(ms) return math.floor(((tonumber(ms) or 0) + zoneMs()) / DAY_MS) end

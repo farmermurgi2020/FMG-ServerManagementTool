@@ -7,6 +7,7 @@
 //   Test History   one line per closed test batch (docs/test-history.json)
 // tests.js is loaded fresh on every request, so a Workbench left running picks up changes without a restart.
 //   /art/<file>       server art kept out of the repo (tools/workbench/local-art/, git-ignored)
+//   /java/<file>      the add-on's Java posters (tools/workbench/java-previews/, drawn by tools/build-java.sh)
 //   /api/approvals    GET / POST the owner's verdicts and notes (docs/approvals.json)
 const http = require("http");
 const fs = require("fs");
@@ -18,6 +19,8 @@ const PAGE = path.join(__dirname, "workbench", "mockups.html");
 const ART = path.join(__dirname, "workbench", "local-art");
 // RNGesus gem socket layers (FMG's own art, copied from FMG_RNGesus media/ui/FMG_RNGesus/aura_*.png)
 const GEMS = path.join(__dirname, "workbench", "gems");
+// the Java posters (RM-2) drawn from tools/poster-samples.json by tools/build-java.sh (git-ignored)
+const JAVA = path.join(__dirname, "workbench", "java-previews");
 const APPROVALS = path.join(__dirname, "..", "docs", "approvals.json");
 const SHELL = path.join(__dirname, "workbench", "shell.html");
 const TESTS = path.join(__dirname, "workbench", "tests.js");
@@ -51,9 +54,9 @@ const server = http.createServer(async (req, res) => {
       const handled = await fresh(TESTS).handle(req, res);
       if (handled !== false) return;
     }
-    if (url.startsWith("/art/") || url.startsWith("/gems/")) {
+    if (url.startsWith("/art/") || url.startsWith("/gems/") || url.startsWith("/java/")) {
       const name = path.basename(url);
-      const file = path.join(url.startsWith("/gems/") ? GEMS : ART, name);
+      const file = path.join(url.startsWith("/gems/") ? GEMS : url.startsWith("/java/") ? JAVA : ART, name);
       if (!fs.existsSync(file)) return send(res, 404, "text/plain", "no art file " + name);
       return send(res, 200, TYPES[path.extname(name).toLowerCase()] || "application/octet-stream", fs.readFileSync(file));
     }

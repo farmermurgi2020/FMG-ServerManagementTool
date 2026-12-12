@@ -1,0 +1,64 @@
+{
+  "_help": "Sample data for the Java posters (tools/build-java.sh draws them into tools/workbench/java-previews for the Workbench). Same made-up players as tools/workbench/mockups.html; real RNGesus achievement names.",
+  "names": {
+    "ach": {
+      "topKills": { "t": "Lord of the Dead", "d": "Most zombie kills in the current life (server)" },
+      "topSkills": { "t": "Athena's Chosen", "d": "Highest total vanilla skill levels (server; everyone at all-max shares it)" },
+      "topAlive": { "t": "Gilgamesh", "d": "Longest alive in in-game hours (server)" },
+      "topPvp": { "t": "Surtr", "d": "Most player kills in the current life (server)" },
+      "firstNpc": { "t": "Golem Breaker", "d": "Be the first to kill an NPC" },
+      "firstPvp": { "t": "Mark of Cain", "d": "Be the first to kill another player" },
+      "tenPvp": { "t": "Ten Plagues", "d": "Be the first to kill 10 players" },
+      "kills1000": { "t": "Grim Harvest", "d": "Kill 1,000 zombies" },
+      "grabs100": { "t": "Houdini", "d": "Break free from 100 grabs" },
+      "level150": { "t": "Age of Gold", "d": "Reach item level 150" },
+      "kills20000": { "t": "Ragnarok", "d": "Kill 20,000 zombies" }
+    },
+    "items": { "Base.BaseballBat": "Baseball Bat", "Base.Machete": "Machete", "Base.Axe": "Fire Axe" }
+  },
+  "board": {
+    "server": "Thunderdome", "season": 1, "seasonDay": 34, "ms": 1797110040000, "tz": -5, "rev": 1, "theme": "Thunderdome",
+    "aura": [
+      { "name": "Rook", "total": 41, "N": 22, "R": 12, "L": 5, "M": 2 },
+      { "name": "Vex", "total": 33, "N": 20, "R": 9, "L": 4, "M": 0 },
+      { "name": "Kestrel", "total": 28, "N": 17, "R": 8, "L": 2, "M": 1 }
+    ],
+    "titles": [
+      { "id": "topKills", "tier": "Mythic", "stat": "kills", "holders": ["Vex"], "rows": [ { "name": "Vex", "value": 4212 }, { "name": "Rook", "value": 4180 }, { "name": "Marlowe", "value": 2955 } ] },
+      { "id": "topSkills", "tier": "Mythic", "stat": "skills", "holders": ["Kestrel"], "rows": [ { "name": "Kestrel", "value": 142 }, { "name": "Rook", "value": 131 }, { "name": "Juno", "value": 118 } ] },
+      { "id": "topAlive", "tier": "Mythic", "stat": "alive", "holders": ["Marlowe"], "rows": [ { "name": "Marlowe", "value": 990.5 }, { "name": "Vex", "value": 800.2 }, { "name": "Rook", "value": 700 } ] },
+      { "id": "topPvp", "tier": "Legendary", "stat": "pvp", "holders": ["Juno"], "rows": [ { "name": "Juno", "value": 6 }, { "name": "Dusty", "value": 4 }, { "name": "Vex", "value": 2 } ] }
+    ],
+    "firsts": [
+      { "id": "firstNpc", "tier": "Rare", "player": "Kestrel", "seasonDay": 3 },
+      { "id": "firstPvp", "tier": "Mythic", "player": "Juno", "seasonDay": 19 },
+      { "id": "tenPvp", "tier": "Mythic" }
+    ]
+  },
+  "final": {
+    "server": "Thunderdome", "season": 1, "days": 91, "startDate": "2026-09-12", "endDate": "2026-12-12", "tz": -5, "theme": "Thunderdome",
+    "aura": [
+      { "name": "Rook", "total": 41, "N": 22, "R": 12, "L": 5, "M": 2 },
+      { "name": "Vex", "total": 33, "N": 20, "R": 9, "L": 4, "M": 0 },
+      { "name": "Kestrel", "total": 28, "N": 17, "R": 8, "L": 2, "M": 1 }
+    ],
+    "titles": [
+      { "id": "topKills", "tier": "Mythic", "stat": "kills", "holders": ["Vex"], "rows": [ { "name": "Vex", "value": 4212 }, { "name": "Rook", "value": 4180 }, { "name": "Marlowe", "value": 2955 } ] },
+      { "id": "topSkills", "tier": "Mythic", "stat": "skills", "holders": ["Kestrel"], "rows": [ { "name": "Kestrel", "value": 142 }, { "name": "Rook", "value": 131 }, { "name": "Juno", "value": 118 } ] },
+      { "id": "topAlive", "tier": "Mythic", "stat": "alive", "holders": ["Marlowe"], "rows": [ { "name": "Marlowe", "value": 990.5 }, { "name": "Vex", "value": 800.2 }, { "name": "Rook", "value": 700 } ] },
+      { "id": "topPvp", "tier": "Legendary", "stat": "pvp", "holders": ["Juno"], "rows": [ { "name": "Juno", "value": 6 }, { "name": "Dusty", "value": 4 }, { "name": "Vex", "value": 2 } ] }
+    ],
+    "firsts": [
+      { "id": "firstNpc", "tier": "Rare", "player": "Kestrel", "seasonDay": 3 },
+      { "id": "firstPvp", "tier": "Mythic", "player": "Juno", "seasonDay": 19 },
+      { "id": "tenPvp", "tier": "Mythic" }
+    ]
+  },
+  "events": [
+    { "kind": "unlock", "seq": 1, "ach": "kills1000", "tier": "Normal", "player": "Dusty", "item": { "type": "Base.BaseballBat", "custom": "Slugger" }, "server": "Thunderdome", "season": 1, "seasonDay": 34, "ms": 1797110040000, "tz": -5 },
+    { "kind": "unlock", "seq": 2, "ach": "grabs100", "tier": "Rare", "player": "Kestrel", "server": "Thunderdome", "season": 1, "seasonDay": 34, "ms": 1797110040000, "tz": -5 },
+    { "kind": "unlock", "seq": 3, "ach": "level150", "tier": "Legendary", "player": "Rook", "item": { "type": "Base.Machete", "custom": "Old Faithful" }, "server": "Thunderdome", "season": 1, "seasonDay": 34, "ms": 1797110040000, "tz": -5 },
+    { "kind": "unlock", "seq": 4, "ach": "kills20000", "tier": "Mythic", "player": "Vex", "item": { "type": "Base.Axe" }, "server": "Thunderdome", "season": 1, "seasonDay": 34, "ms": 1797110040000, "tz": -5 },
+    { "kind": "handoff", "seq": 5, "ach": "topKills", "tier": "Mythic", "stat": "kills", "to": ["Vex"], "from": ["Rook"], "value": 4212, "server": "Thunderdome", "season": 1, "seasonDay": 34, "ms": 1797110040000, "tz": -5 }
+  ]
+}

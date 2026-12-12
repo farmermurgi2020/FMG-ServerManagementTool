@@ -14,5 +14,6 @@ Desktop.ini
 # Workbench test marks (copied into TEST-PLAN.md Result lines, then cleared)
 docs/test-results.json
 
-# temporary RM-2 probe, never commit (delete after the test)
-tools/discord-probe/
+
+# Java poster previews (drawn by tools/build-java.sh; the Thunderdome ones contain server art)
+tools/workbench/java-previews/

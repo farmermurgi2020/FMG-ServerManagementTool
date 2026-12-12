@@ -48,3 +48,29 @@ to `Zomboid/mods`. Season 2 from batch 1 is still running. Afterwards I read `co
 within 8 s of joining), plus item names as items earned achievements. Wrong and future dates were refused; season 3
 started with day 1 = 2026-12-09 and kept it over the restart. Age of Copper on two weapons counted twice (two feed
 posts, two counted entries); Butchering 10 once. No errors from this mod in either session's log.
+
+## Batch 3: Discord add-on from this PC (RM-2), hosted game, mod 0.1.2 + add-on 0.1.0
+Setup: Workbench open (`tools/workbench.cmd`). In `%USERPROFILE%\.fmg-discord\config.json` put a private test channel's
+webhook under `"test"` (recommended: everything then goes there) and, for D11, `"feedKeep": 2`. Host a game with
+FMG-RNGesus and FMG Server Management (copied to `Zomboid/mods`, version 0.1.2), admin, debug mode. **Do not enable the
+Discord add-on mod in the hosted game**: the PC runner below does its job. Start the runner by double-clicking
+`tools/discord-local.cmd` and leave its window open. Afterwards I read the runner window, `coop-console.txt` and
+`posted.json`.
+
+| ID | Test | Expected |
+|---|---|---|
+| D1 | Workbench > Approvals > **Java posters (RM-2)**: compare each Java poster with the approved HTML one | Approve all 8 (or note what differs) |
+| D2 | Start the runner (game not running yet) | Window: `config loaded: TEST MODE ...`, `first start: N earlier event(s) skipped`; within 10 s **The Pantheon** for Test Server season 3 appears in Discord |
+| D3 | Host the game, join; FMG Server Management window: **Test event** | Within ~15 s a text post "Test from **you**: the Discord add-on reads the game's outbox." |
+| D4 | RNGesus debug: unlock a **Legendary** achievement on the item in your hand | A Legendary card naming the item; text "**you** earned **...**"; The Pantheon message is **edited** (same message, counts change, "(edited)") |
+| D5 | Unlock a **Mythic** achievement | Mythic card (purple, double frame, corner studs) |
+| D6 | Sandbox: **Post Normal achievements** on; unlock a Normal one | Normal card (thin grey frame) |
+| D7 | With `"feedKeep": 2` set: after D3 to D6 the feed has had 4 posts | The 2 oldest posts are deleted; only the last 2 stay |
+| D8 | Sandbox: **Poster theme** = Thunderdome; unlock another achievement | Thunderdome card with the art faded top right; The Pantheon redrawn in Thunderdome |
+| D9 | Delete The Pantheon message in Discord by hand; unlock another achievement | A new Pantheon message; window says "was deleted in Discord; posting a new one" |
+| D10 | Close the runner window; unlock an achievement; start the runner again | The missed card is posted after the restart (nothing posted twice) |
+| D11 | **End season** | **Hall of Legends** poster with dates and days; text "Season 3 of **Test Server** has ended. The legends: ..." |
+| D12 | Start season 4 | A **new** Pantheon message for season 4 (season 3's stays as it was) |
+| D13 | After the tests: remove `"test"` and `"feedKeep"` from the config (the real channels are used from batch 4 on) | Next runner start says `pantheon set, feed set, legends set` |
+
+Title handoff cards need a second player taking a title: checked on the dedicated server (batch 4).

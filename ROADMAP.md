@@ -1,11 +1,11 @@
 # Roadmap: FMG Server Management Tool
 Stage: alpha
-Current version: 0.1.1
+Current version: 0.1.2 (Discord add-on 0.1.0)
 
 ## In progress
 - [ ] RM-1 RNGesus achievement seasons: counting, board, firsts, events outbox, season window (feature) – Lua part passed test batches 1 and 2 on a hosted game (0.1.1); dedicated-server test after the first Workshop upload; mid-season start with real start date added
+- [ ] RM-2 Discord add-on: separate Workshop add-on with a ZombieBuddy JAR that acts on the server only; reads the outbox, draws posters, posts / edits / deletes through webhooks (feature) – probe passed on the dedicated server 2026-12-12 (post, delete, drawing); add-on 0.1.0 built 2026-12-12 (`FMGServerManagementDiscord`), test batch 3 (from this PC) next, then batch 4 on the dedicated server
 ## Planned
-- [ ] RM-2 Discord add-on: separate Workshop add-on with a ZombieBuddy JAR that acts on the server only; reads the outbox, draws posters, posts / edits / deletes through webhooks (feature) – probe passed on the dedicated server 2026-12-12 (post, delete, drawing)
 - [ ] RM-4 Discord tagging: in-game link code, `!link` in the Discord chat channel read by the helper (feature)
 - [ ] RM-5 Replace PhunServer: scheduled restarts, mod-update check + restart + announcement, welcome / goodbye messages (feature)
 - [ ] RM-6 Replace Safe User Login (feature)
