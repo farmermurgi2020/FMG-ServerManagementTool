@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>FMG Server Management Workbench: poster mockups</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Oswald:wght@400;500;600;700&family=Cinzel:wght@600;700;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* ---------- workbench page ---------- */
+*{box-sizing:border-box}
+body{margin:0;background:#1e1f22;color:#dbdee1;font:15px/1.45 Inter,system-ui,sans-serif}
+header.wb{position:sticky;top:0;z-index:10;background:#111214;border-bottom:1px solid #2b2d31;padding:12px 24px;display:flex;gap:18px;align-items:center}
+header.wb h1{font-size:17px;margin:0 18px 0 0;color:#fff}
+header.wb button{background:#2b2d31;color:#dbdee1;border:1px solid #3f4147;border-radius:6px;padding:7px 14px;font:inherit;cursor:pointer}
+header.wb button.on{background:#5865f2;border-color:#5865f2;color:#fff}
+main{padding:24px;max-width:1400px;margin:0 auto}
+.note{background:#2b2d31;border-left:4px solid #5865f2;padding:12px 16px;border-radius:6px;margin:0 0 22px}
+.item{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:22px;margin:0 0 34px;align-items:start}
+.item h2{grid-column:1/-1;margin:8px 0 0;font-size:18px;color:#fff}
+.ap{background:#2b2d31;border-radius:8px;padding:14px;position:sticky;top:70px}
+.ap p{margin:0 0 10px;color:#b5bac1;font-size:13px}
+.ap .btns{display:flex;gap:8px;margin:10px 0}
+.ap button{flex:1;padding:8px;border-radius:6px;border:0;font:600 14px Inter;cursor:pointer;color:#fff}
+.ap .ok{background:#248046}.ap .chg{background:#da373c}
+.ap textarea{width:100%;min-height:90px;background:#1e1f22;color:#dbdee1;border:1px solid #3f4147;border-radius:6px;padding:8px;font:13px Inter}
+.ap .st{font-size:12px;color:#949ba4;margin-top:6px}
+.ap .st b.ok{color:#57f287}.ap .st b.chg{color:#fa777c}
+
+/* ---------- Discord message frame ---------- */
+.dc{background:#313338;border-radius:8px;overflow:hidden}
+.dc .ch{background:#2b2d31;padding:10px 16px;font-weight:700;color:#f2f3f5;border-bottom:1px solid #1f2023}
+.dc .ch span{color:#80848e;font-weight:400;margin-left:8px;font-size:13px}
+.dc .msg{display:flex;gap:14px;padding:14px 16px}
+.dc .av{width:40px;height:40px;border-radius:50%;background:#1e1f22;flex:none;display:grid;place-items:center}
+.dc .who{font-weight:600;color:#f2f3f5}.dc .who .bot{background:#5865f2;color:#fff;font-size:10px;padding:1px 5px;border-radius:3px;margin-left:6px;vertical-align:2px}
+.dc .who .t{color:#949ba4;font-weight:400;font-size:12px;margin-left:8px}
+.dc .txt{margin:3px 0 8px;color:#dbdee1}
+.dc .men{background:rgba(88,101,242,.3);color:#c9cdfb;border-radius:3px;padding:0 3px;font-weight:500}
+.dc .edited{color:#949ba4;font-size:11px;margin-left:4px}
+.scale{overflow:hidden;border-radius:6px}
+.scale>.inner{transform-origin:0 0}
+
+/* ---------- poster shared ---------- */
+.poster,.card{position:relative;overflow:hidden;color:var(--text);font-family:var(--body)}
+.poster{width:1080px;height:1560px}
+.card{width:1200px;height:630px}
+.hd{font-family:var(--head);text-transform:uppercase;letter-spacing:var(--hdls)}
+.N{--tc:#c9c4b8}.R{--tc:#5ea8ff}.L{--tc:#ffbf47}.M{--tc:#b87aff}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:999px;border:2px solid var(--tc);color:var(--tc);font:700 19px var(--body);background:rgba(0,0,0,.35)}
+.chip i{font-style:normal;opacity:.8;font-size:15px}
+
+/* RNGesus gem in its tier socket (same layers as RNGesus UI_AuraTab T.drawGem; pictures from media/ui/FMG_RNGesus) */
+.slot{position:relative;flex:none}
+.slot>i{position:absolute;inset:0;display:block;-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat;background:var(--c)}
+.slot>img{position:absolute;inset:0;width:100%;height:100%}
+/* leaderboard / olympus layout */
+.band{position:absolute;left:0;top:0;width:1080px;height:430px}
+.titleblock{position:absolute;left:0;right:0;top:282px;text-align:center}
+.titleblock .big{font-size:112px;line-height:1}
+.titleblock .sub{font-size:28px;margin-top:6px;color:var(--accent2);letter-spacing:6px}
+.stack{position:absolute;left:40px;right:40px;top:430px;bottom:96px;display:flex;flex-direction:column;justify-content:space-between}
+.panel{background:var(--panel);border:var(--edgew) solid var(--edge);border-radius:var(--rad);box-shadow:0 10px 30px rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,255,255,.04)}
+.sectitle{display:flex;align-items:center;justify-content:center;gap:14px;font-size:30px;color:var(--accent);margin:0 0 10px}
+.sectitle small{font:600 17px var(--body);color:var(--muted);letter-spacing:2px;text-transform:uppercase}
+.podium{display:grid;grid-template-columns:1fr 1.25fr 1fr;gap:18px;align-items:end;padding:0 18px 18px}
+.pod{text-align:center;padding:14px 10px 16px;border-radius:var(--rad);background:rgba(0,0,0,.28)}
+.pod.first{background:rgba(0,0,0,.4);border:2px solid var(--accent);padding-top:8px}
+.pod .rk{font:700 18px var(--body);color:var(--muted);letter-spacing:2px}
+.pod .nm{font-size:40px;line-height:1.1;margin:4px 0}
+.pod.first .nm{font-size:50px;color:var(--accent)}
+.pod .cnt{font:600 19px var(--body);color:var(--text);margin-bottom:10px}
+.pod .chips{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+.crown{display:block;margin:0 auto 2px}
+.grid4{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.tbox{padding:14px 18px 12px}
+.tbox .tn{font-size:34px;color:var(--tc);line-height:1.05;display:flex;align-items:center;gap:10px}.tbox .tn .crown{margin:0}
+.tbox .td{font:500 16px var(--body);color:var(--muted);margin:2px 0 8px;letter-spacing:.5px}
+.row{display:flex;align-items:center;gap:12px;padding:6px 8px;border-radius:6px;font:600 23px var(--body)}
+.row .n{width:30px;color:var(--muted);font-weight:700}
+.row .p{flex:1}.row .v{color:var(--muted);font-weight:600}
+.row.h{background:linear-gradient(90deg,color-mix(in srgb,var(--tc) 26%,transparent),transparent);color:#fff}
+.row.h .v{color:var(--tc)}
+.firsts{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.fb{display:flex;gap:12px;align-items:center;padding:12px 14px}
+.medal{width:58px;height:58px;flex:none;border-radius:50%;border:4px solid var(--tc);box-shadow:0 0 16px color-mix(in srgb,var(--tc) 60%,transparent);display:grid;place-items:center;font:900 22px var(--head);color:var(--tc);background:rgba(0,0,0,.5)}
+.fb .fn{font-size:21px;white-space:nowrap;color:var(--tc);line-height:1.05}
+.fb .fd{font:500 13px var(--body);color:var(--muted)}
+.fb .fh{font:700 18px var(--body);margin-top:3px}
+.fb .fh.none{color:var(--muted);font-weight:500;letter-spacing:2px}
+.foot{position:absolute;left:40px;right:40px;bottom:22px;height:58px;display:flex;align-items:center;gap:16px;border-top:2px solid var(--edge);padding-top:12px;font:600 18px var(--body);color:var(--muted)}
+.foot .mid{flex:1;text-align:center;font-family:var(--head);font-size:24px;letter-spacing:4px;color:var(--text)}
+
+/* feed card */
+.card .frame{position:absolute;inset:18px;border:var(--fw) solid var(--tc);border-radius:var(--rad);box-shadow:0 0 var(--glow) color-mix(in srgb,var(--tc) 70%,transparent),inset 0 0 var(--glow) color-mix(in srgb,var(--tc) 35%,transparent)}
+.card.N{--fw:3px;--glow:0px}.card.R{--fw:4px;--glow:22px}.card.L{--fw:6px;--glow:40px}.card.M{--fw:6px;--glow:54px}
+.card .frame2{position:absolute;inset:32px;border:2px solid color-mix(in srgb,var(--tc) 55%,transparent);border-radius:calc(var(--rad) - 4px)}
+.card .orn{position:absolute;width:34px;height:34px;background:var(--tc);transform:rotate(45deg);box-shadow:0 0 18px var(--tc)}
+.card .gemcol{position:absolute;left:70px;top:0;bottom:0;width:250px;display:grid;place-items:center}
+.gem{width:190px;height:190px;background:radial-gradient(circle at 35% 30%,#fff 0,var(--tc) 30%,color-mix(in srgb,var(--tc) 40%,#000) 100%);box-shadow:0 0 50px color-mix(in srgb,var(--tc) 70%,transparent)}
+.gem.N{border-radius:50%;width:160px;height:160px;box-shadow:none}
+.gem.R{clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
+.gem.L{clip-path:polygon(25% 3%,75% 3%,100% 50%,75% 97%,25% 97%,0 50%)}
+.gem.M{clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}
+.card .body{position:absolute;left:350px;right:80px;top:70px;bottom:70px;display:flex;flex-direction:column}
+.card .tl{font:800 22px var(--body);letter-spacing:6px;color:var(--tc);text-transform:uppercase}
+.card .an{font-size:88px;line-height:1;margin:8px 0 6px}
+.card .dd{font:italic 500 30px var(--body);color:var(--muted)}
+.card hr{border:0;height:2px;background:linear-gradient(90deg,var(--tc),transparent);width:80%;margin:22px 0 16px}
+.card .eb{font:700 18px var(--body);letter-spacing:4px;color:var(--muted)}
+.card .pl{font-size:52px;line-height:1.05}
+.card .it{font:500 26px var(--body);color:var(--text);margin-top:4px}
+.card .it b{color:var(--tc)}
+.card .cf{margin-top:auto;display:flex;align-items:center;gap:12px;font:600 18px var(--body);color:var(--muted)}
+.card .vs{display:flex;align-items:center;gap:26px;margin-top:6px}
+.card .vs .side{display:flex;flex-direction:column}
+.card .vs .lbl{font:700 16px var(--body);letter-spacing:4px;color:var(--muted)}
+.card .vs .val{font:600 22px var(--body);color:var(--muted)}
+.card .vs .arrow{font:900 46px var(--head);color:var(--tc)}
+
+/* ---------- theme: Thunderdome ---------- */
+.t-thunder{--head:Anton,Oswald,sans-serif;--body:Oswald,Inter,sans-serif;--hdls:2px;--text:#f6e9d2;--muted:#c2ab8b;--accent:#f5b53a;--accent2:#e0742b;
+  --edge:#7a4a22;--edgew:3px;--panel:linear-gradient(180deg,rgba(38,24,14,.88),rgba(22,14,9,.92));--rad:6px}
+.t-thunder.poster{background:#160f0b}
+.t-thunder .band{background:url(/art/thunderdome.png) center 8%/1080px auto no-repeat}
+.t-thunder .band::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(22,15,11,0) 35%,rgba(22,15,11,.75) 70%,#160f0b 100%)}
+.t-thunder.poster::before,.t-thunder.card::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:0;
+  background:repeating-linear-gradient(90deg,rgba(0,0,0,.18) 0 3px,transparent 3px 90px),repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 3px,transparent 3px 90px),
+  radial-gradient(ellipse at 50% 120%,rgba(224,116,43,.28),transparent 60%)}
+.t-thunder .gold{background:linear-gradient(180deg,#fff1b0 0%,#f7c24a 45%,#d07a17 75%,#8f4a0c 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 0 #3a1d08) drop-shadow(0 0 18px rgba(0,0,0,.8))}
+.t-thunder .panel{position:relative}
+.t-thunder .panel::before,.t-thunder .panel::after{content:"";position:absolute;top:7px;width:9px;height:9px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#d9a066,#5a3313)}
+.t-thunder .panel::before{left:7px}.t-thunder .panel::after{right:7px}
+.t-thunder.card{background:linear-gradient(120deg,#24170e,#120c08 60%,#1d120a)}
+.t-thunder.card .art{position:absolute;right:0;top:0;width:560px;height:420px;background:url(/art/thunderdome.png) center top/560px auto no-repeat;opacity:.18;filter:grayscale(.4) sepia(.5);-webkit-mask-image:linear-gradient(90deg,transparent,#000 55%),linear-gradient(180deg,#000 60%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent,#000 55%),linear-gradient(180deg,#000 60%,transparent);mask-composite:intersect}
+
+/* ---------- theme: Default (FMG) ---------- */
+.t-default{--head:Cinzel,serif;--body:Inter,sans-serif;--hdls:1px;--text:#eef1f6;--muted:#9aa3b2;--accent:#ffd14d;--accent2:#c9a64a;
+  --edge:#2d3646;--edgew:2px;--panel:linear-gradient(180deg,rgba(29,35,47,.92),rgba(18,22,30,.94));--rad:12px}
+.t-default.poster,.t-default.card{background:radial-gradient(ellipse at 50% 0%,#273146 0%,#12161e 55%,#0c0f14 100%)}
+.t-default .band{background:radial-gradient(circle at 50% 40%,rgba(255,209,77,.16),transparent 55%)}
+.t-default .gold{color:#ffd14d;text-shadow:0 0 30px rgba(255,209,77,.35)}
+.t-default .wm{position:absolute;left:50%;top:40px;transform:translateX(-50%);opacity:.9}
+.t-default.card .art{position:absolute;right:30px;bottom:20px;opacity:.06}
+.poster>*,.card>*{z-index:1}
+</style>
+</head>
+<body>
+<header class="wb">
+  <h1>FMG Server Management · Poster mockups</h1>
+  <button data-theme="thunder" class="on">Thunderdome theme</button>
+  <button data-theme="default">Default theme</button>
+  <button data-theme="names">Channel names</button>
+</header>
+<main id="main"></main>
+
+<script>
+// ---------- sample data (made-up players; real RNGesus achievement and title names) ----------
+const SEASON = { server: "Thunderdome", n: 1, day: 34, date: "12 Dec 2026", from: "12 Sep 2026", to: "12 Dec 2026", days: 91 };
+const AURA = [
+  { p: "Rook", total: 41, N: 22, R: 12, L: 5, M: 2 },
+  { p: "Vex", total: 33, N: 20, R: 9, L: 4, M: 0 },
+  { p: "Kestrel", total: 28, N: 17, R: 8, L: 2, M: 1 },
+];
+const TITLES = [
+  { n: "Lord of the Dead", t: "M", d: "Most zombie kills · this life", rows: [["Vex", "4,212 kills"], ["Rook", "4,180 kills"], ["Marlowe", "2,955 kills"]] },
+  { n: "Athena's Chosen", t: "M", d: "Highest total skill levels", rows: [["Kestrel", "142 levels"], ["Rook", "131 levels"], ["Juno", "118 levels"]] },
+  { n: "Gilgamesh", t: "M", d: "Longest alive", rows: [["Marlowe", "41 days"], ["Vex", "33 days"], ["Rook", "29 days"]] },
+  { n: "Surtr", t: "L", d: "Most player kills · this life", rows: [["Juno", "6 kills"], ["Dusty", "4 kills"], ["Vex", "2 kills"]] },
+];
+const FIRSTS = [
+  { n: "Golem Breaker", t: "R", d: "First to kill an NPC", h: "Kestrel", day: 3 },
+  { n: "Mark of Cain", t: "M", d: "First to kill another player", h: "Juno", day: 19 },
+  { n: "Ten Plagues", t: "M", d: "First to kill 10 players", h: null },
+];
+const FEED = [
+  { t: "N", n: "Grim Harvest", d: "Kill 1,000 zombies", p: "Dusty", item: ["Baseball Bat", "Slugger"] },
+  { t: "R", n: "Houdini", d: "Break free from 100 grabs", p: "Kestrel", item: null },
+  { t: "L", n: "Age of Gold", d: "Reach item level 150", p: "Rook", item: ["Machete", "Old Faithful"] },
+  { t: "M", n: "Ragnarok", d: "Kill 20,000 zombies", p: "Vex", item: ["Fire Axe", null] },
+];
+const TIER = { N: "Normal", R: "Rare", L: "Legendary", M: "Mythic" };
+const CH = {
+  board: "⚡-the-pantheon (leaderboard)",
+  feed: "📜-aura-chronicle (achievements)",
+  olympus: "🏛️-hall-of-legends",
+};
+
+// ---------- FMG chicken silhouette (stand-in drawn from the mascot's shape on the mod thumbnails) ----------
+function chicken(size, color, id) {
+  const m = "ck" + id + Math.random().toString(36).slice(2, 7);
+  return `<svg width="${size}" height="${size}" viewBox="0 0 100 100"><defs><mask id="${m}"><rect width="100" height="100" fill="#fff"/><circle cx="70" cy="28" r="2.6" fill="#000"/></mask></defs>
+  <g fill="${color}" mask="url(#${m})">
+   <circle cx="61" cy="17" r="4.5"/><circle cx="67" cy="13.5" r="5"/><circle cx="73.5" cy="16" r="4.5"/>
+   <circle cx="67" cy="30" r="12.5"/><polygon points="78,26 90,31 78,35"/><ellipse cx="77" cy="41" rx="3.4" ry="5.5"/>
+   <path d="M56 34 Q50 48 30 50 Q14 44 8 30 Q12 46 10 52 Q4 50 2 44 Q4 60 18 70 Q30 82 52 80 Q72 78 76 58 Q78 44 70 40 Z"/>
+   <rect x="40" y="78" width="4" height="14"/><rect x="54" y="78" width="4" height="14"/>
+   <path d="M34 94 L44 90 L46 94 Z M48 94 L58 90 L62 94 Z"/></g></svg>`;
+}
+const crownSvg = (c, s = 34) => `<svg class="crown" width="${s}" height="${s * .7}" viewBox="0 0 50 35"><path fill="${c}" d="M3 30 L0 6 L14 16 L25 0 L36 16 L50 6 L47 30 Z"/><rect x="3" y="31" width="44" height="4" fill="${c}"/></svg>`;
+const laurel = (c) => `<svg width="120" height="120" viewBox="0 0 120 120" style="position:absolute"><g fill="none" stroke="${c}" stroke-width="3">${
+  [...Array(7)].map((_, i) => { const a = (100 + i * 24) * Math.PI / 180, x = 60 + 50 * Math.cos(a), y = 60 + 50 * Math.sin(a); return `<ellipse cx="${x}" cy="${y}" rx="11" ry="5" transform="rotate(${100 + i * 24 + 90} ${x} ${y})"/>`; }).join("")
+}${[...Array(7)].map((_, i) => { const a = (80 - i * 24) * Math.PI / 180, x = 60 + 50 * Math.cos(a), y = 60 + 50 * Math.sin(a); return `<ellipse cx="${x}" cy="${y}" rx="11" ry="5" transform="rotate(${80 - i * 24 + 90} ${x} ${y})"/>`; }).join("")}</g></svg>`;
+
+// RNGesus gem in its socket: Normal diamond, Rare circle, Legendary silver triangle, Mythic gold hexagon (owner, Workbench
+// 2026-12-12: the card shows the tier's socket with a gem of the tier colour). Colours from RNGesus Config.aura.tiers.
+const GEMCOL = { N: "#c9c4b8", R: "#5ea8ff", L: "#ffbf47", M: "#b87aff" };
+const SHAPE = { N: "normal", R: "rare", L: "legendary", M: "mythic" };
+function gemSlot(t, size) {
+  const s = SHAPE[t], c = GEMCOL[t], metal = t === "L" || t === "M";
+  const tint = (layer, col, op) => `<i style="--m:url(/gems/aura_${layer}_${s}.png);--c:${col};opacity:${op}"></i>`;
+  const img = (layer, op) => `<img src="/gems/aura_${layer}_${s}.png" style="opacity:${op}">`;
+  return `<div class="slot" style="width:${size}px;height:${size}px">${t !== "N" ? tint("glow", c, .75) : ""}${metal ? img("sock", 1) : tint("sock", "#b9b2a4", 1)}
+   ${tint("halo", c, .55)}${tint("gem", c, 1)}${img("facets", 1)}${metal ? img("shine", .7) : ""}${t !== "N" ? tint("edge", c, .9) : ""}</div>`;
+}
+// ---------- poster pieces ----------
+const chips = a => ["N", "R", "L", "M"].map(k => `<span class="chip ${k}"><i>${k}</i>${a[k]}</span>`).join("");
+function auraSection(top, title, small) {
+  const order = [top[1], top[0], top[2]], rk = ["2ND", "1ST", "3RD"];
+  return `<div class="panel" style="padding-top:14px"><div class="sectitle hd"><span class="gold">${title}</span><small>${small}</small></div>
+  <div class="podium">${order.map((a, i) => `<div class="pod ${i === 1 ? "first" : ""}">${i === 1 ? crownSvg("var(--accent)", 46) : ""}<div class="rk">${rk[i]}</div>
+   <div class="nm hd">${a.p}</div><div class="cnt">${a.total} achievements</div><div class="chips">${chips(a)}</div></div>`).join("")}</div></div>`;
+}
+function titleBoxes(list) {
+  return `<div class="grid4">${list.map(t => `<div class="panel tbox ${t.t}"><div class="tn hd">${crownSvg("var(--tc)", 30)}${t.n}</div><div class="td">${t.d}</div>
+   ${t.rows.map((r, i) => `<div class="row ${i === 0 ? "h" : ""}"><span class="n">${i + 1}</span><span class="p">${r[0]}</span><span class="v">${r[1]}</span></div>`).join("")}</div>`).join("")}</div>`;
+}
+function firstsSection(head) {
+  return `<div class="sectitle hd" style="font-size:24px;margin-bottom:8px"><span class="gold">${head}</span></div><div class="firsts">${FIRSTS.map(f => `<div class="panel fb ${f.t}">
+   <div class="medal">1st</div><div><div class="fn hd">${f.n}</div><div class="fd">${f.d}</div>
+   <div class="fh ${f.h ? "" : "none"}">${f.h ? f.h + " · day " + f.day : "UNCLAIMED"}</div></div></div>`).join("")}</div>`;
+}
+function header(theme, sub) {
+  if (theme === "thunder") return `<div class="band"></div><div class="titleblock"><div class="big hd gold">${SEASON.server}</div><div class="sub hd">${sub}</div></div>`;
+  return `<div class="band"></div><div class="wm">${chicken(210, "rgba(255,209,77,.10)", "wm")}</div>
+   <div class="titleblock"><div class="big hd gold" style="font-size:96px">${SEASON.server}</div><div class="sub hd">${sub}</div></div>`;
+}
+function footer(theme, right) {
+  const c = theme === "thunder" ? "#c98a45" : "#ffd14d";
+  return `<div class="foot">${chicken(54, c, "f")}<span>A FMG MOD</span><span class="mid">${SEASON.server} · SEASON ${SEASON.n}</span><span>${right}</span></div>`;
+}
+function leaderboard(theme) {
+  return `<div class="poster t-${theme}">${header(theme, "The Pantheon · Season " + SEASON.n)}
+   <div class="stack"><div>${auraSection(AURA, "The Ascendant", "Most Aura")}</div><div>${titleBoxes(TITLES)}</div><div>${firstsSection("Firsts of the Season")}</div></div>
+   ${footer(theme, "Day " + SEASON.day + " · " + SEASON.date)}</div>`;
+}
+function olympus(theme) {
+  const c = theme === "thunder" ? "#f5b53a" : "#ffd14d";
+  return `<div class="poster t-${theme}">${header(theme, "Final Standings · Season " + SEASON.n)}
+   <div style="position:absolute;left:30px;top:36px;width:120px;height:120px">${laurel(c)}<div class="hd" style="position:absolute;inset:0;display:grid;place-items:center;font-size:48px;color:${c}">${SEASON.n}</div></div>
+   <div class="hd" style="position:absolute;right:40px;top:44px;text-align:right;font-size:34px;color:${c};text-shadow:0 2px 8px #000">Hall of Legends<div style="font:600 18px var(--body);color:var(--text);letter-spacing:1px;text-transform:none">${SEASON.from} – ${SEASON.to} · ${SEASON.days} days</div></div>
+   <div class="stack"><div>${auraSection(AURA, "The Ascendant", "Final standing")}</div><div>${titleBoxes(TITLES)}</div><div>${firstsSection("Firsts of the Season")}</div></div>
+   ${footer(theme, "Season ended · " + SEASON.to)}</div>`;
+}
+function cardShell(theme, t, inner) {
+  const orn = (t === "L" || t === "M") ? [[6, 6], [1160, 6], [6, 590], [1160, 590]].map(([x, y]) => `<div class="orn" style="left:${x}px;top:${y}px"></div>`).join("") : "";
+  const art = theme === "thunder" ? `<div class="art"></div>` : `<div class="art">${chicken(260, "#ffd14d", "a")}</div>`;
+  return `<div class="card t-${theme} ${t}">${art}<div class="frame"></div>${t === "L" || t === "M" ? `<div class="frame2"></div>` : ""}${orn}
+   <div class="gemcol">${gemSlot(t, 230)}</div><div class="body">${inner}
+   <div class="cf">${chicken(34, theme === "thunder" ? "#c98a45" : "#ffd14d", "c")}<span>${SEASON.server} · Season ${SEASON.n} · Day ${SEASON.day} · ${SEASON.date}</span></div></div></div>`;
+}
+function feedCard(theme, f) {
+  const item = f.item ? `<div class="it">with <b>${f.item[0]}</b>${f.item[1] ? ` “${f.item[1]}”` : ""}</div>` : `<div class="it" style="color:var(--muted)">Character achievement</div>`;
+  return cardShell(theme, f.t, `<div class="tl">${TIER[f.t]} achievement</div><div class="an hd" style="font-size:${f.n.length > 12 ? 66 : 88}px">${f.n}</div><div class="dd">${f.d}</div><hr>
+   <div class="eb">EARNED BY</div><div class="pl hd">${f.p}</div>${item}`);
+}
+function handoffCard(theme) {
+  return cardShell(theme, "M", `<div class="tl">Title handoff</div><div class="an hd" style="font-size:66px">Lord of the Dead</div><div class="dd">Most zombie kills · this life</div><hr>
+   <div class="vs"><div class="side"><span class="lbl">NEW HOLDER</span><span class="pl hd">Vex</span><span class="val">4,212 kills</span></div>
+   <span class="arrow">◀</span><div class="side" style="opacity:.7"><span class="lbl">TAKEN FROM</span><span class="pl hd" style="font-size:40px">Rook</span><span class="val">4,180 kills</span></div></div>`);
+}
+
+// ---------- Discord frame ----------
+function discord(channel, text, html, w, h, scale, edited) {
+  return `<div class="dc"><div class="ch"># ${channel}<span>${edited ? "one message, edited in place" : "new post each time"}</span></div><div class="msg">
+   <div class="av">${chicken(30, "#ffd14d", "av")}</div><div style="min-width:0"><div class="who">Aura Herald<span class="bot">APP</span><span class="t">Today at 21:14</span></div>
+   ${text ? `<div class="txt">${text}</div>` : ""}<div class="scale" style="width:${w * scale}px;height:${h * scale}px"><div class="inner" style="transform:scale(${scale})">${html}</div></div>
+   ${edited ? `<span class="edited">(edited)</span>` : ""}</div></div></div>`;
+}
+const men = n => `<span class="men">@${n}</span>`;
+
+// ---------- approvals ----------
+let saved = {};
+function apBox(id, help) {
+  const s = saved[id];
+  return `<div class="ap" data-id="${id}"><p>${help}</p><div class="btns"><button class="ok">Approve</button><button class="chg">Needs changes</button></div>
+   <textarea placeholder="Notes (what to change)">${s ? s.note : ""}</textarea>
+   <div class="st">${s ? `<b class="${s.verdict === "approved" ? "ok" : "chg"}">${s.verdict}</b> · ${new Date(s.at).toLocaleString()}` : "not reviewed yet"}</div></div>`;
+}
+function item(id, title, html, help) { return `<section class="item"><h2>${title}</h2><div>${html}</div>${apBox(id, help)}</section>`; }
+
+function render(theme) {
+  const m = document.getElementById("main");
+  if (theme === "names") {
+    m.innerHTML = `<div class="note">Discord channel names: name first, purpose in brackets. If Discord refuses brackets in a name, the same words go in with dashes.</div>` +
+      item("channels", "Proposed channel names", `<div class="dc" style="padding:16px;font-size:16px;line-height:2">
+       <b># ${CH.board}</b><br><span style="color:#949ba4">your pick (was: throne-of-aura)</span><br>
+       <b># ${CH.feed}</b><br><span style="color:#949ba4">alternatives: ⚔-deeds-of-the-dome (achievements) · 📯-the-herald (achievements)</span><br>
+       <b># ${CH.olympus}</b><br><span style="color:#949ba4">owner, 2026-12-12: no brackets (was: mount-olympus, the-ascendants)</span><br>
+       <span style="color:#949ba4">Most Aura title (RNGesus has no title for it): "The Ascendant" (alternatives: "Avatar of Aura", "Zeus' Favoured")</span></div>`,
+        "Pick a name per channel (write it in the notes if it's an alternative or your own), and the Most Aura title.");
+    return wire();
+  }
+  const T = theme === "thunder" ? "Thunderdome" : "Default (FMG)";
+  m.innerHTML = `<div class="note"><b>${T} theme.</b> All names are made up; achievement and title names are the real RNGesus ones.
+   The server draws a poster only when something changes it: a title handoff, a change in the Most Aura top 3, a season first, a season ending. Shown here at half size inside a Discord-style frame; click-to-enlarge in Discord shows the full size.
+   ${theme === "thunder" ? "The Thunderdome art is read from the server's storage folder, never shipped in the mod or the repo." : "The default theme ships with the mod for any server; it uses no server art."}
+   The chicken is a stand-in silhouette drawn from the mascot's shape; a traced version of your logo can replace it.</div>` +
+    item(theme + ".leaderboard", "Leaderboard poster: #" + CH.board, discord(CH.board, "", leaderboard(theme), 1080, 1560, .5, true),
+      "Top: Most Aura top 3 (counts in tier colours, no points). Middle: the 4 titles, top 3 each, crown on the holder. Bottom: Firsts of the Season. Footer: FMG chicken, server and season.") +
+    item(theme + ".feed", "Feed cards (Normal, Rare, Legendary, Mythic): #" + CH.feed,
+      FEED.map(f => discord(CH.feed, `${men(f.p)} earned <b>${f.n}</b>`, feedCard(theme, f), 1200, 630, .5)).join("<div style='height:14px'></div>"),
+      "Frame and gem by tier: Normal thin grey, Rare blue with a soft glow, Legendary orange double frame with corner studs, Mythic purple with the strongest glow. Item named when the achievement came from an item. Normal and Rare post only if the sandbox options allow.") +
+    item(theme + ".handoff", "Title handoff card: #" + CH.feed, discord(CH.feed, `${men("Vex")} took <b>Lord of the Dead</b> from ${men("Rook")}`, handoffCard(theme), 1200, 630, .5),
+      "Posted on every title handoff; the text above the card tags both players. Uses the title's tier colour.") +
+    item(theme + ".olympus", "Season archive poster: #" + CH.olympus, discord(CH.olympus, `Season ${SEASON.n} of <b>${SEASON.server}</b> has ended. The legends: ${men("Rook")} ${men("Vex")} ${men("Kestrel")} ${men("Marlowe")} ${men("Juno")}`, olympus(theme), 1080, 1560, .5),
+      "Posted once when an admin ends the season; never deleted. Same layout as the leaderboard with the final standings, dates and a laurel season badge.");
+  wire();
+}
+function wire() {
+  document.querySelectorAll(".ap").forEach(box => {
+    const id = box.dataset.id;
+    // notes save while typing (a note typed after clicking a verdict was lost before, 2026-12-12)
+    const ta = box.querySelector("textarea");
+    let timer;
+    ta.oninput = () => {
+      clearTimeout(timer);
+      box.querySelector(".st").textContent = "saving note…";
+      timer = setTimeout(async () => {
+        const verdict = (saved[id] && saved[id].verdict) || "";
+        const r = await fetch("/api/approvals", { method: "POST", body: JSON.stringify({ id, verdict, note: ta.value }) });
+        if (r.ok) { saved[id] = { verdict, note: ta.value, at: new Date().toISOString() }; box.querySelector(".st").innerHTML = (verdict ? `<b class="${verdict === "approved" ? "ok" : "chg"}">${verdict}</b> · ` : "") + "note saved"; }
+        else box.querySelector(".st").textContent = "note NOT saved: " + await r.text();
+      }, 700);
+    };
+    box.querySelectorAll("button").forEach(b => b.onclick = async () => {
+      const verdict = b.classList.contains("ok") ? "approved" : "needs changes";
+      const note = box.querySelector("textarea").value;
+      const r = await fetch("/api/approvals", { method: "POST", body: JSON.stringify({ id, verdict, note }) });
+      if (r.ok) { saved[id] = { verdict, note, at: new Date().toISOString() }; box.querySelector(".st").innerHTML = `<b class="${verdict === "approved" ? "ok" : "chg"}">${verdict}</b> · saved`; }
+      else box.querySelector(".st").textContent = "save failed: " + await r.text();
+    });
+  });
+}
+document.querySelectorAll("header.wb button").forEach(b => b.onclick = () => {
+  document.querySelectorAll("header.wb button").forEach(x => x.classList.toggle("on", x === b));
+  render(b.dataset.theme);
+});
+fetch("/api/approvals").then(r => r.json()).then(d => { saved = d.items || {}; }).catch(() => {}).finally(() => {
+  const start = ["thunder", "default", "names"].includes(location.hash.slice(1)) ? location.hash.slice(1) : "thunder";
+  document.querySelectorAll("header.wb button").forEach(x => x.classList.toggle("on", x.dataset.theme === start));
+  render(start);
+});
+</script>
+</body>
+</html>

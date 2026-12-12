@@ -1,0 +1,12 @@
+# server art and other local-only files: never in the public repo
+tools/workbench/local-art/
+node_modules/
+__pycache__/
+*.pyc
+
+Thumbs.db
+Desktop.ini
+.DS_Store
+.vscode/
+*.tmp
+*.bak

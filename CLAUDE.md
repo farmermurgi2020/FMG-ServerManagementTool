@@ -1,0 +1,37 @@
+# FMG Server Management Tool
+
+Project Zomboid Build 42 server mod. Conventions and workflow: the owner's `pz-b42-modding` skill.
+
+- Mod ID: `FMGServerManagement` (never change it). Workshop ID: not uploaded yet.
+- Repo layout: `FMGServerManagement/` is the mod (copy it to `Zomboid/mods` to test); `tools/workbench.js` is the
+  local approval page for the Discord poster designs (`tools/workbench.cmd`, port 4321); `docs/` holds approvals and
+  the test plan. Server art (`tools/workbench/local-art/`) is git-ignored: never commit it.
+- Public repo: no server names, addresses, passwords, Discord IDs or webhook URLs anywhere in it.
+- Tested build: not tested in game yet (written against 42.22.2 stable; storage calls work on 42.23 too).
+- Needs multiplayer (hosted or dedicated). FMG-RNGesus is optional: without it, achievements are not tracked.
+
+## How it fits together
+- The mod is Lua only (no Java). It counts FMG-RNGesus achievements per season, keeps the board (Most Aura top 3,
+  4 titles top 3, Firsts of the Season) and writes events to files in its storage folder
+  (42.22: `Zomboid/Lua`, 42.23: `Zomboid/mod_storage/fmgservermanagement`).
+- A Discord helper outside the game (planned, RM-2) reads those files over SFTP, draws the posters from the
+  Workbench designs and posts them through webhooks. Same setup as the Soft Reset Tool: a public template here and
+  a private copy for the owner's server.
+- RNGesus is hooked from outside (Aura.unlock, AuraAch.earnClaim, AuraAch.checkBoard), from OnServerStarted.
+
+## Decisions
+- 2026-12-12: Discord through webhooks, 3 channels: The Pantheon (leaderboard), the achievement feed, Hall of Legends (one poster per finished season; renamed 2026-12-12, was The Ascendants). Why: owner's design.
+- 2026-12-12: No Java in this mod. Lua can't post to Discord, draw pictures or read Discord, so an outside helper does that (posts within a few minutes). Why: owner doesn't want the mod to depend on Java. Rejected: ZombieBuddy JAR inside the mod.
+- 2026-12-12: Helper set up like the Soft Reset Tool: public template + private copy for the owner's server. Why: owner's call, proven setup.
+- 2026-12-12: Posters are drawn only when something changes them (handoff, Most Aura top 3, a first, season end), never on a timer. Why: owner's call.
+- 2026-12-12: Leaderboard: Most Aura top 3 on top (achievement counts with N grey, R blue, L orange, M purple; points not shown), 4 RNGesus titles top 3 each with the holder crowned, Firsts of the Season. Why: owner's design.
+- 2026-12-12: Most Aura points: Normal 1, Rare 2, Legendary 4, Mythic 8; each achievement once per player per season; a title counts only while held. Why: owner's call.
+- 2026-12-12: Firsts of the Season = only the 3 server-first achievements (Golem Breaker, Mark of Cain, Ten Plagues). Why: owner's call. Rejected: first of every achievement.
+- 2026-12-12: Feed keeps the last 100 posts (unlocks and handoffs together) and deletes older ones. Legendary / Mythic always post; Normal and Rare only by sandbox option (default off). Why: owner's call.
+- 2026-12-12: Achievement text = title + requirement only, never the Aura FX rewards; achievements earned on an item name the item (its custom name when renamed). Why: owner's call.
+- 2026-12-12: Season start asks for server name and season number; a checkbox also frees the 3 server-firsts (Golem Breaker too). Why: owner's call.
+- 2026-12-12: Themes: Default (ships with the mod) and Thunderdome; the Thunderdome art and the real FMG logo stay on the server / helper, not in the mod or repo. Why: public repo, owner's images.
+- 2026-12-12: Feed and handoff cards show the RNGesus socket of the tier with a gem of the tier colour (Normal diamond, Rare circle, Legendary triangle, Mythic hexagon). Why: owner, Workbench notes.
+- 2026-12-12: Absorb PhunServer, Safe User Login, Map All Known Fix and ForestClean into this mod; keep PhunLib (PhunSprinters uses it); don't merge FMG Vehicle Zoning or the Soft Reset Tool. Why: owner's call.
+- 2026-12-12: Admin rights = role capability ChangeAndReloadServerOptions (or access level "admin"). Why: custom roles fail an access-level compare in 42.22.
+- 2026-12-12: The Thunderdome theme ships in the public mod; any server can use it, the poster name is the server name typed at season start. The server name may appear in the public repo, never IPs or credentials. Why: owner's call. Rejected: renaming the public theme to Arena.

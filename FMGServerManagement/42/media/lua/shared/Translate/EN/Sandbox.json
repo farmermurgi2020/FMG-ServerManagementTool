@@ -1,0 +1,11 @@
+{
+    "Sandbox_FMGServerManagement": "FMG Server Management",
+    "Sandbox_FMGServerManagement_FeedNormal": "Post Normal achievements",
+    "Sandbox_FMGServerManagement_FeedNormal_tooltip": "Also post Normal RNGesus achievements to the Discord achievement feed. Legendary and Mythic ones always post. Every achievement still counts for Most Aura.",
+    "Sandbox_FMGServerManagement_FeedRare": "Post Rare achievements",
+    "Sandbox_FMGServerManagement_FeedRare_tooltip": "Also post Rare RNGesus achievements to the Discord achievement feed. The season's firsts always post.",
+    "Sandbox_FMGServerManagement_Theme": "Poster theme",
+    "Sandbox_FMGServerManagement_Theme_tooltip": "The look of the Discord posters. Thunderdome is a rusty arena look that uses the art placed in the helper's art folder (without it the Default look is used). The name on the posters is the server name typed when a season starts.",
+    "Sandbox_FMGServerManagement_Theme_option1": "Default",
+    "Sandbox_FMGServerManagement_Theme_option2": "Thunderdome"
+}

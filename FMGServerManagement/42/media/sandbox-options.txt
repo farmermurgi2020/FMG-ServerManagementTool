@@ -1,0 +1,27 @@
+VERSION = 1,
+
+option FMGServerManagement.FeedNormal
+{
+    type = boolean,
+    default = false,
+    page = FMGServerManagement,
+    translation = FMGServerManagement_FeedNormal,
+}
+
+option FMGServerManagement.FeedRare
+{
+    type = boolean,
+    default = false,
+    page = FMGServerManagement,
+    translation = FMGServerManagement_FeedRare,
+}
+
+option FMGServerManagement.Theme
+{
+    type = enum,
+    numValues = 2,
+    default = 1,
+    page = FMGServerManagement,
+    translation = FMGServerManagement_Theme,
+    valueTranslation = FMGServerManagement_Theme,
+}

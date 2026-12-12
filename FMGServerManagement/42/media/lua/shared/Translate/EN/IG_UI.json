@@ -1,0 +1,22 @@
+{
+    "IGUI_FMGSM_Menu": "FMG Server Management",
+    "IGUI_FMGSM_Title": "FMG Server Management: Seasons",
+    "IGUI_FMGSM_Waiting": "Asking the server...",
+    "IGUI_FMGSM_SeasonOn": "Season running: %1 #%2, season day %3",
+    "IGUI_FMGSM_SeasonCounts": "%1 players with achievements, %2 achievements counted",
+    "IGUI_FMGSM_SeasonOff": "No season running: achievements are not counted until one starts.",
+    "IGUI_FMGSM_Outbox": "Outbox: %1 events kept (last #%2), board revision %3, theme %4",
+    "IGUI_FMGSM_Names": "English names: %1 of %2 achievements, %3 items (%4 still to ask for)",
+    "IGUI_FMGSM_Folder": "Files: %1",
+    "IGUI_FMGSM_ReadOnly": "The files come from a newer version of this mod: nothing is saved until the mod is updated.",
+    "IGUI_FMGSM_ServerName": "Server name",
+    "IGUI_FMGSM_SeasonNumber": "Season number",
+    "IGUI_FMGSM_FreeFirsts": "Also free the 3 server-first achievements (Golem Breaker, Mark of Cain, Ten Plagues)",
+    "IGUI_FMGSM_Start": "Start season",
+    "IGUI_FMGSM_End": "End season",
+    "IGUI_FMGSM_Test": "Test event",
+    "IGUI_FMGSM_Refresh": "Refresh",
+    "IGUI_FMGSM_EndConfirm": "End the running season? Its final standings are saved and go to the Hall of Legends; counting stops until a new season starts.",
+    "IGUI_FMGSM_Recent": "Latest events in the outbox",
+    "IGUI_FMGSM_Seasons": "Seasons"
+}
