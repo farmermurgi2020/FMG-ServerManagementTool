@@ -9,9 +9,12 @@ import javax.imageio.ImageIO;
 /**
  * Reads the main mod's outbox (FMGServerManagement_events.json) and board (FMGServerManagement_board.json) every 5 s
  * and posts to Discord through 3 webhooks (owner's design, 2026-12-12):
- *   pantheon  The Pantheon leaderboard: one message per season, edited in place when the board changes
+ *   pantheon  The Pantheon leaderboard: 3 wide posts per season (Most Aura, the titles, Firsts), each edited in place
+ *             only when its own picture changes; if one is deleted by hand, all 3 are posted again to keep the order.
+ *             A new set (new season too) replaces the add-on's earlier Pantheon posts: the history lives in the Hall of
+ *             Legends (owner, 2026-12-12, test WP6)
  *   feed      achievement unlocks and title handoffs; keeps the last 100 posts and deletes older ones
- *   legends   Hall of Legends: one poster per finished season, never deleted
+ *   legends   Hall of Legends: 3 wide posts per finished season, never deleted
  * First start (no posted.json yet): the events already in the outbox are skipped (owner, 2026-12-12), only the board
  * is posted. Events are posted in order; one that is still missing its English names waits up to 30 minutes.
  */
@@ -276,10 +279,19 @@ final class Herald {
                 if (hookLegends == null) return hold("legends");
                 Map<String, Object> fin = Json.map(ev, "final");
                 if (missingBoardNames(fin, n) && waiting(ev, "Hall of Legends poster")) return R.WAIT;
-                BufferedImage img = Poster.legends(fin, n, theme(Json.str(fin, "theme")));
-                Discord.Reply r = dc.post(hookLegends, legendsText(fin), Poster.png(img), "hall-of-legends.png");
-                if (r.ok()) { Main.log("posted the Hall of Legends poster for season " + Json.str(fin, "season")); return R.DONE; }
-                return failed(r, "Hall of Legends poster", "legends");
+                Poster.Theme t = theme(Json.str(fin, "theme"));
+                // 3 posts; the ones already posted are remembered, so a failure halfway never posts a part twice
+                int done = (long) Json.num(st, "legendsSeq", -1) == seq ? (int) Json.num(st, "legendsParts", 0) : 0;
+                for (int i = done; i < 3; i++) {
+                    Discord.Reply r = dc.post(hookLegends, i == 0 ? legendsText(fin) : "", Poster.png(Poster.legendsPart(fin, n, t, i)),
+                        "hall-of-legends-" + (i + 1) + ".png");
+                    if (!r.ok()) return failed(r, "Hall of Legends post " + (i + 1) + " of 3", "legends");
+                    st.put("legendsSeq", seq);
+                    st.put("legendsParts", i + 1);
+                    save();
+                }
+                Main.log("posted the Hall of Legends (3 posts) for season " + Json.str(fin, "season"));
+                return R.DONE;
             }
             case "test" -> {
                 if (hookFeed == null) return hold("feed");
@@ -380,35 +392,78 @@ final class Herald {
             }
             once("boardnowait" + boardNamesMissingSince, "The Pantheon: names still missing after 30 minutes; posting with plain names");
         } else boardNamesMissingSince = 0;
-        byte[] png = Poster.png(Poster.pantheon(b, n, theme(Json.str(b, "theme"))));
-        String msg = Json.str(st, "boardMsg");
-        boolean same = msg != null && key.equals(Json.str(st, "boardKey")) && hid.equals(Json.str(st, "boardHook"));
-        Discord.Reply r = null;
-        if (same) {
-            r = dc.edit(hookBoard, msg, "", png, "the-pantheon.png");
-            if (r.messageGone()) { Main.log("The Pantheon message was deleted in Discord; posting a new one"); r = null; }
-            else if (r.ok()) Main.log("The Pantheon updated (board rev " + rev + ")");
-        }
-        if (r == null) {
-            r = dc.post(hookBoard, "", png, "the-pantheon.png");
-            if (r.ok() && r.id() == null) { st.remove("boardMsg"); Main.log("The Pantheon posted, but Discord sent no message id: the next change posts a new one"); }
-            if (r.ok() && r.id() != null) {
-                st.put("boardMsg", r.id());
-                Main.log("The Pantheon posted for " + Json.str(b, "server") + " season " + Json.str(b, "season") + " (board rev " + rev + ")");
+        Poster.Theme th = theme(Json.str(b, "theme"));
+        byte[][] png = new byte[3][];
+        String[] sum = new String[3];
+        for (int i = 0; i < 3; i++) { png[i] = Poster.png(Poster.pantheonPart(b, n, th, i)); sum[i] = sha(png[i]); }
+        List<Object> msgs = new ArrayList<>(Json.list(st, "boardMsgs")), sums = new ArrayList<>(Json.list(st, "boardSums"));
+        boolean sameSeason = key.equals(Json.str(st, "boardKey")) && hid.equals(Json.str(st, "boardHook"));
+        boolean complete = msgs.size() == 3 && !msgs.contains(null) && sums.size() == 3;
+        if (sameSeason && complete) {
+            boolean gone = false;
+            // a post deleted by hand is noticed on the next board change even when its own section didn't change (test WP4)
+            for (int i = 0; i < 3 && !gone; i++) {
+                if (!sum[i].equals(String.valueOf(sums.get(i)))) continue;   // changed sections are edited below; an edit notices it too
+                Discord.Reply r = dc.get(hookBoard, String.valueOf(msgs.get(i)));
+                if (r.messageGone()) { gone = true; Main.log("The Pantheon post " + (i + 1) + " of 3 was deleted in Discord; posting all 3 again"); }
             }
+            for (int i = 0; i < 3 && !gone; i++) {
+                if (sum[i].equals(String.valueOf(sums.get(i)))) continue;   // this section looks the same: no edit
+                Discord.Reply r = dc.edit(hookBoard, String.valueOf(msgs.get(i)), "", png[i], "the-pantheon-" + (i + 1) + ".png");
+                if (r.messageGone()) { gone = true; Main.log("The Pantheon post " + (i + 1) + " of 3 was deleted in Discord; posting all 3 again"); break; }
+                if (!r.ok()) { boardFailed(r); return; }
+                sums.set(i, sum[i]);
+                st.put("boardSums", sums);
+                save();
+                Main.log("The Pantheon post " + (i + 1) + " of 3 (" + Poster.SECTION[i][0] + ") updated (board rev " + rev + ")");
+            }
+            if (!gone) { boardDone(rev); return; }
         }
-        if (r.ok()) {
-            st.put("boardKey", key);
-            st.put("boardHook", hid);
-            st.put("boardRev", rev);
-            boardFails = 0;
+        // posting all 3 (new season, new webhook, a post deleted by hand, or an earlier try that stopped halfway): the add-on's
+        // earlier Pantheon posts go first, an older season's too (owner, test WP6), so the channel holds only the current 3.
+        // A webhook can delete only its own posts: after a webhook change the old ones stay and are named in the log.
+        String single = Json.str(st, "boardMsg");   // the tall poster of the first 0.1.0 builds
+        if (hid.equals(Json.str(st, "boardHook"))) {
+            for (Object m : msgs) if (m != null) dc.delete(hookBoard, String.valueOf(m));
+            if (single != null) dc.delete(hookBoard, single);
+        } else if (!msgs.isEmpty() || single != null) {
+            Main.log("The Pantheon moved to another webhook: its earlier posts were made by the old one and must be deleted by hand");
+        }
+        st.remove("boardMsg");
+        List<Object> ids = new ArrayList<>(), sums2 = new ArrayList<>();
+        st.put("boardMsgs", ids);
+        st.put("boardSums", sums2);
+        st.put("boardKey", key);
+        st.put("boardHook", hid);
+        for (int i = 0; i < 3; i++) {
+            Discord.Reply r = dc.post(hookBoard, "", png[i], "the-pantheon-" + (i + 1) + ".png");
+            if (!r.ok()) { save(); boardFailed(r); return; }
+            if (r.id() == null) Main.log("The Pantheon post " + (i + 1) + " posted, but Discord sent no message id: the next change posts all 3 again");
+            ids.add(r.id());
+            sums2.add(sum[i]);
             save();
-            return;
         }
+        Main.log("The Pantheon posted (3 posts) for " + Json.str(b, "server") + " season " + Json.str(b, "season") + " (board rev " + rev + ")");
+        boardDone(rev);
+    }
+
+    private void boardDone(long rev) {
+        st.put("boardRev", rev);
+        boardFails = 0;
+        save();
+    }
+
+    private void boardFailed(Discord.Reply r) {
         boardFails++;
         long wait = Math.min(300_000L, 15_000L << Math.min(boardFails - 1, 5));
         boardNextTry = System.currentTimeMillis() + wait;
         if (boardFails == 1 || boardFails % 10 == 0) Main.log("The Pantheon NOT updated (" + r.why() + "); trying again in " + wait / 1000 + " s");
+    }
+
+    static String sha(byte[] b) throws Exception {
+        StringBuilder s = new StringBuilder();
+        for (byte x : java.security.MessageDigest.getInstance("SHA-1").digest(b)) s.append(String.format("%02x", x));
+        return s.toString();
     }
 
     // ---- feed: keep the last N posts --------------------------------------------------------------------------------

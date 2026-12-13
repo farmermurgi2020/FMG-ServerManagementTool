@@ -104,6 +104,26 @@
       "verdict": "approved",
       "note": "",
       "at": "2026-12-13T00:52:59.875Z"
+    },
+    "wide.thunder.legends": {
+      "verdict": "approved",
+      "note": "",
+      "at": "2026-12-13T02:00:41.166Z"
+    },
+    "wide.default.legends": {
+      "verdict": "approved",
+      "note": "",
+      "at": "2026-12-13T02:00:51.860Z"
+    },
+    "wide.thunder.pantheon": {
+      "verdict": "approved",
+      "note": "",
+      "at": "2026-12-13T02:02:04.036Z"
+    },
+    "wide.default.pantheon": {
+      "verdict": "approved",
+      "note": "",
+      "at": "2026-12-13T02:02:08.755Z"
     }
   }
 }

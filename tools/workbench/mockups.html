@@ -142,6 +142,42 @@ main{padding:24px;max-width:1400px;margin:0 auto}
 .t-default .wm{position:absolute;left:50%;top:40px;transform:translateX(-50%);opacity:.9}
 .t-default.card .art{position:absolute;right:30px;bottom:20px;opacity:.06}
 .poster>*,.card>*{z-index:1}
+/* Wide posts (owner, 2026-12-12): The Pantheon and Hall of Legends as 3 wide posts each, 16:9 so Discord shows them large */
+.wide{position:relative;overflow:hidden;width:1200px;height:675px;color:var(--text);font-family:var(--body)}
+.t-default.wide{background:radial-gradient(ellipse at 50% 0%,#273146 0%,#12161e 55%,#0c0f14 100%)}
+.t-thunder.wide{background:linear-gradient(120deg,#24170e,#120c08 60%,#1d120a)}
+.t-thunder.wide .art{position:absolute;right:0;top:0;width:620px;height:300px;background:url(/art/thunderdome.png) center 12%/620px auto no-repeat;opacity:.22;filter:grayscale(.3) sepia(.4);-webkit-mask-image:linear-gradient(90deg,transparent,#000 50%),linear-gradient(180deg,#000 40%,transparent);-webkit-mask-composite:source-in;mask-composite:intersect}
+.t-default.wide .art{position:absolute;right:40px;top:14px;opacity:.10}
+.wide>*{position:relative;z-index:1}
+.wide .wh{position:absolute;left:40px;right:40px;top:26px;height:104px;display:flex;align-items:center;gap:22px;border-bottom:2px solid var(--edge)}
+.wide .wh .srv{font-size:54px;line-height:1;white-space:nowrap}
+.wide .wh .what span,.wide .wh .what b{white-space:nowrap}
+.t-default.wide .wh .srv{font-size:40px}.t-default.wide .wh{gap:16px}.t-default.wide .wh .what b{font-size:18px;letter-spacing:3px}.t-default.wide .wh .what span{font-size:15px;letter-spacing:1px}.t-default.wide .wh .rt .sec{font-size:30px}
+.wide .tbox .tn,.wide .tbox .row .v,.wide .tbox .row .p{white-space:nowrap}
+.wide .wh .what{display:flex;flex-direction:column;gap:4px}
+.wide .wh .what b{font:700 24px var(--head);letter-spacing:4px;color:var(--accent2);text-transform:uppercase}
+.wide .wh .what span{font:600 18px var(--body);color:var(--muted);letter-spacing:2px;text-transform:uppercase}
+.wide .wh .rt{margin-left:auto;text-align:right;font:600 20px var(--body);color:var(--muted)}
+.wide .wh .rt .sec{display:block;font:400 40px var(--head);letter-spacing:var(--hdls);color:var(--accent);text-transform:uppercase;line-height:1}
+.wide .wb{position:absolute;left:40px;right:40px;top:150px;bottom:88px;display:flex;flex-direction:column;justify-content:center}
+.wide .wf{position:absolute;left:40px;right:40px;bottom:18px;height:52px;display:flex;align-items:center;gap:14px;border-top:2px solid var(--edge);padding-top:10px;font:600 17px var(--body);color:var(--muted)}
+.wide .wf .mid{flex:1;text-align:center;font-family:var(--head);font-size:22px;letter-spacing:4px;color:var(--text)}
+.wide .podium{padding:0;gap:22px}
+.wide .pod{padding:18px 12px 20px}
+.wide .pod .nm{font-size:50px}.wide .pod.first .nm{font-size:64px}
+.wide .pod .cnt{font-size:22px}
+.wide .pod .chips .chip{font-size:20px}
+.wide .grid4{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}.wide .tbox{overflow:hidden}.wide .tbox .tn{overflow:hidden;text-overflow:ellipsis}.t-default.wide .tbox .tn{white-space:normal;font-size:22px;min-height:56px}
+.wide .tbox{padding:16px 16px 12px}
+.wide .tbox .tn{font-size:25px;flex-direction:column;align-items:flex-start;gap:4px}
+.wide .tbox .td{font-size:16px;margin-bottom:12px}
+.wide .tbox .row{font-size:22px}
+.wide .firsts{gap:20px}
+.wide .fb{flex-direction:column;text-align:center;padding:26px 16px 24px;gap:10px}
+.wide .fb .medal{transform:scale(1.5);margin:10px 0 14px}
+.wide .fb .fn{font-size:38px;white-space:normal}
+.wide .fb .fd{font-size:17px}
+.wide .fb .fh{font-size:28px;margin-top:8px}
 /* Season window mockup: the RNGesus admin panel's look (UI_Kit.lua K.C + UI_AdminPanel.lua colours), drawn at the 16px font size */
 .pz{--bg:#1b1e21;--p2:#23272b;--line:#3a4046;--soft:#2c3136;--title:#121416;--row:#22262a;--sel:#262a2e;--fg:#e9e6df;--mut:#9aa1a8;--dim:#5f666d;
   --gold:#e9c45c;--ink:#1d1a10;--well:#15181b;--off:#181b1e;--ok:#8fe38f;--bad:#ff8f8f;
@@ -187,6 +223,7 @@ main{padding:24px;max-width:1400px;margin:0 auto}
   <button data-theme="names">Channel names</button>
   <button data-theme="java">Java posters (RM-2)</button>
   <button data-theme="window">Season window</button>
+  <button data-theme="wide">Wide posts</button>
 </header>
 <main id="main"></main>
 
@@ -335,10 +372,41 @@ function javaPage() {
     Known differences: the handoff card shows no value under "Taken from" (the game sends only the new holder's value). Default theme (owner, 2026-12-12): the Java posters use the FMG brand art instead of the stand-in chicken (the three Fates at the top and on the cards, the FMG badge in the footers), so they differ from the HTML on purpose. Approve each when the Java one matches.</div>`;
   for (const th of ["thunder", "default"]) {
     const T = th === "thunder" ? "Thunderdome" : "Default (FMG)";
-    out += item(`java.${th}.leaderboard`, `${T}: The Pantheon`, pair(leaderboard(th), 1080, 1560, `${th}-leaderboard.png`, .38), "Same layout, fonts and colours as the approved poster?");
+    out += item(`java.${th}.widePantheon`, `${T}: The Pantheon (3 wide posts)`, SECTIONS.map((s, i) => pair(widePost(th, "pantheon", s, i), 1200, 675, `${th}-pantheon-${i + 1}.png`, .4)).join(""), "Same as the approved wide design (Approvals > Wide posts)?");
     out += item(`java.${th}.feed`, `${T}: feed cards`, FEED.map(f => pair(feedCard(th, f), 1200, 630, `${th}-feed-${f.t}.png`, .34)).join(""), "Frames, gems, glow and text by tier as approved?");
     out += item(`java.${th}.handoff`, `${T}: title handoff`, pair(handoffCard(th), 1200, 630, `${th}-handoff.png`, .34), "Handoff card as approved?");
-    out += item(`java.${th}.olympus`, `${T}: Hall of Legends`, pair(olympus(th), 1080, 1560, `${th}-olympus.png`, .38), "Season archive poster as approved?");
+    out += item(`java.${th}.wideLegends`, `${T}: Hall of Legends (3 wide posts)`, SECTIONS.map((s, i) => pair(widePost(th, "legends", s, i), 1200, 675, `${th}-legends-${i + 1}.png`, .4)).join(""), "Same as the approved wide design?");
+  }
+  return out;
+}
+
+// Wide posts (owner, 2026-12-12): each section of The Pantheon and Hall of Legends is its own wide post
+const SECTIONS = [["aura", "Most Aura", "The Ascendant"], ["titles", "The Titles", "Top 3 per RNGesus title"], ["firsts", "Firsts", "of the Season"]];
+function widePost(theme, board, sec, i) {
+  const legends = board === "legends";
+  const c = theme === "thunder" ? "#f5b53a" : "#ffd14d";
+  const badge = legends ? `<div style="position:relative;width:96px;height:96px;flex:none;transform:scale(.8)">${laurel(c)}<div class="hd" style="position:absolute;inset:0;display:grid;place-items:center;font-size:40px;color:${c}">${SEASON.n}</div></div>` : "";
+  const what = legends ? ["Hall of Legends", `Season ${SEASON.n} · ${SEASON.from} – ${SEASON.to} · ${SEASON.days} days`] : ["The Pantheon", `Season ${SEASON.n} · Day ${SEASON.day} · ${SEASON.date}`];
+  const body = sec[0] === "aura" ? auraSection(AURA, "", "").replace('<div class="sectitle hd"><span class="gold"></span><small></small></div>', "")
+    : sec[0] === "titles" ? titleBoxes(TITLES) : firstsSection("").replace(/<div class="sectitle hd"[^>]*><span class="gold"><\/span><\/div>/, "");
+  const art = theme === "thunder" ? `<div class="art"></div>` : `<div class="art">${chicken(150, "#ffd14d", "wa" + i)}</div>`;
+  return `<div class="wide t-${theme}">${art}<div class="wh">${badge}<div class="srv hd gold">${SEASON.server}</div><div class="what"><b>${what[0]}</b><span>${what[1]}</span></div>
+    <div class="rt"><span class="sec">${sec[1]}</span>${sec[2]}</div></div><div class="wb">${body}</div>
+    <div class="wf">${chicken(40, theme === "thunder" ? "#c98a45" : "#ffd14d", "wf" + i)}<span>A FMG MOD</span><span class="mid">${SEASON.server} · SEASON ${SEASON.n}</span><span>${i + 1} / 3</span></div></div>`;
+}
+function widePage() {
+  let out = `<div class="note"><b>The Pantheon</b> and the <b>Hall of Legends</b> as <b>3 wide posts each</b> (1200×675, 16:9): Most Aura, the 4 titles, Firsts of the Season. Discord shows a wide picture at full chat width (about 550×310), so each section reads without clicking; the tall poster showed at about 240×350.
+    The Pantheon: 3 messages posted in this order at season start; each is edited in place only when its own section changes. If one is deleted by hand, all 3 are posted again so the order stays.
+    Hall of Legends: 3 posts in a row when a season ends, the text with the player tags on the first; never deleted. Feed cards don't change.
+    Same layout, fonts and colours as the approved posters; the Default theme's Java drawing uses the Fates art and the FMG badge as on the approved Java posters (the chicken here is the stand-in).</div>`;
+  for (const th of ["thunder", "default"]) {
+    const T = th === "thunder" ? "Thunderdome" : "Default (FMG)";
+    out += item(`wide.${th}.pantheon`, `${T}: The Pantheon (3 posts, edited in place)`,
+      SECTIONS.map((s, i) => discord(CH.board, "", widePost(th, "pantheon", s, i), 1200, 675, .46, true)).join("<div style='height:10px'></div>"),
+      "3 wide posts in place of the tall leaderboard, posted in this order at season start. Each post is edited in place only when its own section changes.");
+    out += item(`wide.${th}.legends`, `${T}: Hall of Legends (3 posts)`,
+      SECTIONS.map((s, i) => discord(CH.olympus, i === 0 ? `Season ${SEASON.n} of <b>${SEASON.server}</b> has ended. The legends: ${men("Rook")} ${men("Vex")} ${men("Kestrel")}` : "", widePost(th, "legends", s, i), 1200, 675, .46)).join("<div style='height:10px'></div>"),
+      "Posted once when a season ends, never deleted. Laurel badge with the season number in the header.");
   }
   return out;
 }
@@ -407,6 +475,7 @@ function render(theme) {
   const m = document.getElementById("main");
   if (theme === "java") { m.innerHTML = javaPage(); return wire(); }
   if (theme === "window") { m.innerHTML = windowPage(); return wire(); }
+  if (theme === "wide") { m.innerHTML = widePage(); return wire(); }
   if (theme === "names") {
     m.innerHTML = `<div class="note">Discord channel names: name first, purpose in brackets. If Discord refuses brackets in a name, the same words go in with dashes.</div>` +
       item("channels", "Proposed channel names", `<div class="dc" style="padding:16px;font-size:16px;line-height:2">
@@ -463,7 +532,7 @@ document.querySelectorAll("header.wb button").forEach(b => b.onclick = () => {
   render(b.dataset.theme);
 });
 fetch("/api/approvals").then(r => r.json()).then(d => { saved = d.items || {}; }).catch(() => {}).finally(() => {
-  const start = ["thunder", "default", "names", "java", "window"].includes(location.hash.slice(1)) ? location.hash.slice(1) : "thunder";
+  const start = ["thunder", "default", "names", "java", "window", "wide"].includes(location.hash.slice(1)) ? location.hash.slice(1) : "thunder";
   document.querySelectorAll("header.wb button").forEach(x => x.classList.toggle("on", x.dataset.theme === start));
   render(start);
 });

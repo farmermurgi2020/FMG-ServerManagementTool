@@ -111,3 +111,23 @@ the "·" character the game font lacks, and End season used the game's old pop-u
 found the way RNGesus names them, server managers always count as staff, a role check line in the log, the board is
 rebuilt within a minute of a change, plain separators, an in-window confirmation. Log: `role check: <admin> role
 admin, manager true -> staff`, Ten Plagues freed again after a staff claim. D7 (feed trimmed to 2) passed.
+
+## Batch 5: wide Pantheon and Hall of Legends (3 posts each), PC runner, hosted game, mod 0.1.3 + add-on 0.1.0
+Setup: Workbench > Approvals > **Java posters (RM-2)**: the wide pairs are at the top of each theme. Put the `"test"`
+webhook back in (batch 4 D13 took it out; without it everything posts to the real channels) `%USERPROFILE%\.fmg-discord\config.json`. Start `tools/discord-local.cmd`, host the game with a season running.
+Afterwards I read the runner window and `posted.json`.
+
+| ID | Test | Expected |
+|---|---|---|
+| WP1 | Workbench > Approvals > Java posters: compare the wide Java pictures with the approved design | Approve 4 (Pantheon and Hall of Legends, both themes) or note what differs |
+| WP2 | Start the runner, then unlock an achievement | 3 wide Pantheon posts in order (1/3 Most Aura, 2/3 titles, 3/3 Firsts); any earlier Pantheon post the test webhook made (older season too) is deleted |
+| WP3 | Unlock an achievement that changes Most Aura only | Only post 1/3 shows "(edited)"; window: `The Pantheon post 1 of 3 (Most Aura) updated` |
+| WP4 | Delete Pantheon post 2/3 in Discord by hand; unlock an achievement that changes only Most Aura | All 3 posted again in order (the old 1/3 and 3/3 deleted); window: `post 2 of 3 was deleted in Discord; posting all 3 again` |
+| WP5 | **End season** | Hall of Legends: 3 wide posts in a row, the "has ended" text with the names on the first |
+| WP6 | Start a new season | 3 new Pantheon posts for the new season; the old season's 3 are deleted (the Hall of Legends keeps the history) |
+
+**Result (2026-12-12, add-on 0.1.0 wide posts, PC runner + hosted game):** 6 pass after one round of fixes. First round:
+the test webhook wasn't used (the config edit hadn't been saved), an older season's tall Pantheon stayed (by the old
+rule), and a hand-deleted post went unnoticed while its own section didn't change. Fixed: a new set deletes every earlier
+Pantheon post of that webhook (owner: the Hall of Legends keeps the history), and each board change checks the unchanged
+posts still exist.

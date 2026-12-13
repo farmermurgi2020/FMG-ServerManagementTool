@@ -1,13 +1,14 @@
 version=1
+id=3855307235
 title=FMG Server Management - Discord
 description=[h2]FMG Server Management - Discord[/h2]
 description=[b]Requires: FMG Server Management Tool and ZombieBuddy.[/b] Alpha: tested on a hosted server (Build 42.22.2); dedicated-server test in progress.
 description=
 description=The game server posts to Discord through webhooks, drawn on the server in the poster theme you pick:
 description=[list]
-description=[*][b]The Pantheon[/b]: the season leaderboard, one message per season, edited in place when it changes.
+description=[*][b]The Pantheon[/b]: the season leaderboard as 3 wide posts (Most Aura, the titles, Firsts of the Season), edited in place when they change.
 description=[*][b]Achievement feed[/b]: a card for each posted achievement and title handoff (keeps the last 100 posts).
-description=[*][b]Hall of Legends[/b]: one poster with the final standings when a season ends.
+description=[*][b]Hall of Legends[/b]: the final standings as 3 wide posts when a season ends.
 description=[/list]
 description=
 description=[h3]For server admins[/h3]

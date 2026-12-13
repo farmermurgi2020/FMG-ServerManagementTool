@@ -41,9 +41,10 @@ through webhooks. It needs **ZombieBuddy** and this mod. It does nothing on play
 must be on players' PCs too, so players load it and ZombieBuddy asks them once to approve its JAR.
 
 What it posts (drawn on the server, in the poster theme of the sandbox option):
-- **The Pantheon**: the leaderboard, one message per season, edited in place when the board changes.
+- **The Pantheon**: the leaderboard as 3 wide posts per season (Most Aura, the titles, Firsts of the Season), each
+  edited in place when its section changes.
 - **Achievement feed**: a card for each posted achievement and title handoff; keeps the last 100 posts.
-- **Hall of Legends**: one poster with the final standings when a season ends; never deleted.
+- **Hall of Legends**: the final standings as 3 wide posts when a season ends; never deleted.
 
 Nobody is pinged: names are shown in bold.
 

@@ -1,4 +1,5 @@
 version=1
+id=3855306681
 title=FMG Server Management Tool
 description=[h2]FMG Server Management Tool[/h2]
 description=Server tools for Project Zomboid Build 42 multiplayer, in one mod. [b]Alpha: tested on a hosted server (Build 42.22.2); dedicated-server test in progress.[/b]

@@ -49,8 +49,10 @@ public final class LocalRun {
             String p = theme.equals("Thunderdome") ? "thunder" : "default";
             Poster.Theme t = Poster.theme(theme, art);
             long t0 = System.currentTimeMillis();
-            write(out.resolve(p + "-leaderboard.png"), Poster.pantheon(Json.map(s, "board"), n, t));
-            write(out.resolve(p + "-olympus.png"), Poster.legends(Json.map(s, "final"), n, t));
+            for (int i = 0; i < 3; i++) {
+                write(out.resolve(p + "-pantheon-" + (i + 1) + ".png"), Poster.pantheonPart(Json.map(s, "board"), n, t, i));
+                write(out.resolve(p + "-legends-" + (i + 1) + ".png"), Poster.legendsPart(Json.map(s, "final"), n, t, i));
+            }
             for (Object e : Json.list(s, "events")) {
                 Map<String, Object> ev = Json.map(e);
                 String kind = Json.str(ev, "kind");
@@ -67,7 +69,7 @@ public final class LocalRun {
             texts.put("handoff".equals(kind) ? "handoff" : "feed-" + Poster.letter(Json.str(ev, "tier")),
                 "handoff".equals(kind) ? Herald.handoffText(ev, n) : Herald.unlockText(ev, n));
         }
-        texts.put("olympus", Herald.legendsText(Json.map(s, "final")));
+        texts.put("legends", Herald.legendsText(Json.map(s, "final")));
         Files.writeString(out.resolve("texts.json"), Json.write(texts), StandardCharsets.UTF_8);
         if (art == null) Main.log("no Thunderdome art given (--art): the Thunderdome posters are drawn without it");
     }

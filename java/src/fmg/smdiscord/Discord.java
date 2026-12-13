@@ -65,6 +65,11 @@ final class Discord {
         return send(url.trim() + "/messages/" + messageId, "PATCH", payload(content, png == null ? null : fileName), png, fileName);
     }
 
+    /** reads one of the webhook's own messages: used to notice a post deleted by hand (404, code 10008) */
+    Reply get(String url, String messageId) {
+        return send(url.trim() + "/messages/" + messageId, "GET", null, null, null);
+    }
+
     Reply delete(String url, String messageId) {
         return send(url.trim() + "/messages/" + messageId, "DELETE", null, null, null);
     }

@@ -2,7 +2,7 @@
 
 Project Zomboid Build 42 server mod. Conventions and workflow: the owner's `pz-b42-modding` skill.
 
-- Mod ID: `FMGServerManagement` (never change it). Workshop ID: not uploaded yet.
+- Mod ID: `FMGServerManagement` (never change it). Workshop IDs (Unlisted, 2026-12-12): main mod 3855306681, Discord add-on `FMGServerManagementDiscord` 3855307235.
 - Repo layout: `FMGServerManagement/` is the mod (copy it to `Zomboid/mods` to test); `FMGServerManagementDiscord/` is the Discord add-on (RM-2; Java source in
   `java/src`, built by `tools/build-java.sh`, PC test runner `tools/discord-local.cmd`); `tools/workbench.js` is the
   local Workbench (`tools/workbench.cmd`, port 4321), laid out like the FMG-RNGesus one: Approvals (poster designs),
@@ -48,3 +48,6 @@ Project Zomboid Build 42 server mod. Conventions and workflow: the owner's `pz-b
 - 2026-12-12 (Batch 3 notes): Staff accounts (every role other than the default player role) are not tracked: no Most Aura, title rankings, Firsts of the Season or feed posts (handoffs to staff included); they still earn the achievements in RNGesus for testing. Sandbox option "Count staff achievements" (default off) turns tracking back on. A server-first earned by staff is freed again in RNGesus at once, so a player can still be first. Why: owner, admins test with their own accounts.
 - 2026-12-12 (Batch 3 notes): The season window gets the RNGesus admin panel look (RNGesus's UI kit copied into this mod, no RNGesus dependency); a Workbench mockup is approved first, then built in Lua. Why: owner, "the UI is very mundane".
 - 2026-12-12: Poster designs approved in the Workbench (both themes: The Pantheon, feed cards, handoff card, Hall of Legends). The helper (RM-2) draws exactly these designs. Why: owner's approval.
+- 2026-12-12: The Discord add-on's Workshop poster keeps the Discord logo (owner's call after the pre-publish check flagged other brands' logos in thumbnails).
+- 2026-12-12: The Pantheon and the Hall of Legends become 3 wide posts each (1200x675: Most Aura, the 4 titles, Firsts of the Season); each Pantheon post is edited only when its own section changes, all 3 reposted if one is deleted. Feed cards unchanged. Why: owner, the tall poster shows too small in Discord (about 240x350). Mockup: Workbench > Wide posts.
+- 2026-12-12 (Batch 5 notes): A new Pantheon set (new season too) deletes the add-on's earlier Pantheon posts; the Hall of Legends keeps the history. Each board change also checks that the unchanged Pantheon posts still exist (a hand-deleted one brings all 3 back). Why: owner, tests WP4 and WP6. Replaces "the old season's Pantheon stays" (batch 3 D12).

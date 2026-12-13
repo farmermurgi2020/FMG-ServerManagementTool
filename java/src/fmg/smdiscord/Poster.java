@@ -449,63 +449,19 @@ final class Poster {
         g.fillRect(0, 0, w, h);
     }
 
-    static void posterBackground(Graphics2D g, Theme t, int w, int h) {
-        if (t.thunder) {
-            g.setColor(hex("#160f0b"));
-            g.fillRect(0, 0, w, h);
-            thunderGrid(g, w, h);
-            if (t.art != null) {   // the band: the server's art 1080 wide, background-position center 8%
-                double ah = t.art.getHeight() * 1080.0 / t.art.getWidth();
-                Shape old = g.getClip();
-                g.clipRect(0, 0, 1080, 430);
-                g.drawImage(t.art, 0, (int) Math.round((430 - ah) * .08), 1080, (int) Math.round(ah), null);
-                g.setClip(old);
-            }
-            g.setPaint(new LinearGradientPaint(0, 0, 0, 430, new float[]{0, .35f, .7f, 1},
-                new Color[]{rgba(22, 15, 11, 0), rgba(22, 15, 11, 0), rgba(22, 15, 11, .75), hex("#160f0b")}));
-            g.fillRect(0, 0, 1080, 430);
-        } else {
-            defaultBg(g, w, h);
-            if (t.art != null) g.drawImage(fadedBand(t.art), 0, 0, null);
-            double r = Math.hypot(540, 258);
-            Color c = rgba(255, 209, 77, .16);
-            g.setPaint(new RadialGradientPaint(new Point2D.Double(540, 172), (float) r, new float[]{0, .55f, 1}, new Color[]{c, alpha(c, 0), alpha(c, 0)}));
-            g.fillRect(0, 0, 1080, 430);
-            if (t.art == null) chicken(g, 540 - 105, 40, 210, rgba(255, 209, 77, .09));   // watermark (.10 at opacity .9)
-        }
-    }
-
-    private static BufferedImage bandCache, bandFrom;
-
-    /** the Fates strip 1080 wide at the top, fully shown down to y 170, faded out by y 380 (the title sits at 282) */
-    static synchronized BufferedImage fadedBand(BufferedImage art) {
-        if (bandFrom == art && bandCache != null) return bandCache;
-        int W = 1080, H = 430;
-        BufferedImage out = new BufferedImage(W, H, BufferedImage.TYPE_INT_ARGB);
-        Graphics2D g = gfx(out);
-        int ah = (int) Math.round(art.getHeight() * (double) W / art.getWidth());
-        g.drawImage(art, 0, (int) Math.round((H - ah) * .08), W, ah, null);
-        g.dispose();
-        for (int y = 0; y < H; y++) {
-            double k = .92 * (y < 170 ? 1 : Math.max(0, 1 - (y - 170) / 210.0));
-            for (int x = 0; x < W; x++) {
-                int p = out.getRGB(x, y);
-                out.setRGB(x, y, ((int) Math.round((p >>> 24) * k) << 24) | (p & 0xFFFFFF));
-            }
-        }
-        bandFrom = art;
-        bandCache = out;
-        return out;
+    /** Thunderdome card background: the 120deg brown gradient plus the grid (CSS linear-gradient(120deg, ...)) */
+    static void thunderBg(Graphics2D g, int w, int h) {
+        double len = w * Math.sin(Math.toRadians(120)) + h * Math.abs(Math.cos(Math.toRadians(120)));
+        double dx = Math.sin(Math.toRadians(120)) * len / 2, dy = -Math.cos(Math.toRadians(120)) * len / 2;
+        g.setPaint(new LinearGradientPaint((float) (w / 2.0 - dx), (float) (h / 2.0 - dy), (float) (w / 2.0 + dx), (float) (h / 2.0 + dy),
+            new float[]{0, .6f, 1}, new Color[]{hex("#24170e"), hex("#120c08"), hex("#1d120a")}));
+        g.fillRect(0, 0, w, h);
+        thunderGrid(g, w, h);
     }
 
     static void cardBackground(Graphics2D g, Theme t, int fate) {
         if (t.thunder) {
-            double len = 1200 * Math.sin(Math.toRadians(120)) + 630 * Math.abs(Math.cos(Math.toRadians(120)));
-            double dx = Math.sin(Math.toRadians(120)) * len / 2, dy = -Math.cos(Math.toRadians(120)) * len / 2;
-            g.setPaint(new LinearGradientPaint((float) (600 - dx), (float) (315 - dy), (float) (600 + dx), (float) (315 + dy),
-                new float[]{0, .6f, 1}, new Color[]{hex("#24170e"), hex("#120c08"), hex("#1d120a")}));
-            g.fillRect(0, 0, 1200, 630);
-            thunderGrid(g, 1200, 630);
+            thunderBg(g, 1200, 630);
             if (t.art != null) g.drawImage(cardArt(t.art, true, .18), 640, 0, null);
         } else {
             defaultBg(g, 1200, 630);
@@ -578,123 +534,6 @@ final class Poster {
         g.setColor(c);
         g.setStroke(new BasicStroke((float) sw));
         g.draw(new RoundRectangle2D.Double(x + sw / 2, y + sw / 2, w - sw, h - sw, Math.max(0, rad * 2 - sw), Math.max(0, rad * 2 - sw)));
-    }
-
-    // ---- posters: The Pantheon and Hall of Legends -------------------------------------------------------------------
-    static final int PW = 1080, PH = 1560;
-
-    /** The Pantheon from FMGServerManagement_board.json */
-    static BufferedImage pantheon(Map<String, Object> b, Names n, Theme t) {
-        String season = Json.str(b, "season");
-        String right = "Day " + Json.str(b, "seasonDay") + (b.get("ms") != null ? " · " + date(Json.num(b, "ms", 0), zone(b)) : "");
-        return poster(b, n, t, false, season, right, null);
-    }
-
-    /** Hall of Legends from a seasonEnd event's final standings */
-    static BufferedImage legends(Map<String, Object> fin, Names n, Theme t) {
-        ZoneOffset z = zone(fin);
-        String start = Json.str(fin, "startDate") != null ? date(Json.str(fin, "startDate")) : date(Json.num(fin, "startMs", 0), z);
-        String end = Json.str(fin, "endDate") != null ? date(Json.str(fin, "endDate")) : date(Json.num(fin, "endMs", 0), z);
-        long days = Math.max(1, Math.round(Json.num(fin, "days", Json.num(fin, "seasonDay", 1))));
-        return poster(fin, n, t, true, Json.str(fin, "season"), "Season ended · " + end,
-            start + " – " + end + " · " + days + (days == 1 ? " day" : " days"));
-    }
-
-    private static BufferedImage poster(Map<String, Object> b, Names n, Theme t, boolean legends, String season, String footRight, String dates) {
-        BufferedImage img = new BufferedImage(PW, PH, BufferedImage.TYPE_INT_ARGB);
-        Graphics2D g = gfx(img);
-        posterBackground(g, t, PW, PH);
-        String server = Json.str(b, "server") == null ? "" : Json.str(b, "server");
-        season = season == null ? "?" : season;
-
-        // title block (top 282): server name, then the sub line
-        double bigSize = t.thunder ? 112 : 96;
-        String big = up(server);
-        Font bigF = fit(t.head(bigSize), big, 1000, 48);
-        gold(g, t, big, bigF, 540, base(big, bigF, 282, bigSize), CENTER, 282, 282 + bigSize);
-        String sub = up((legends ? "Final Standings · Season " : "The Pantheon · Season ") + season);
-        Font subF = t.head(28, 6);
-        text(g, sub, subF, t.accent2, 540, base(sub, subF, 282 + bigSize + 6, 28 * 1.45), CENTER);
-
-        if (legends) {   // laurel season badge and the dates, top corners
-            Color c = t.thunder ? hex("#f5b53a") : hex("#ffd14d");
-            laurel(g, 30, 36, c);
-            Font nf = t.head(48);
-            text(g, season, nf, c, 30 + 60, base(season, nf, 36, 120), CENTER);
-            Font hf = t.head(34);
-            String hl = "HALL OF LEGENDS";
-            float hb = base(hl, hf, 44, 34 * 1.45);
-            blur(g, Color.BLACK, 8, 1, false, 0, lay(hl, hf).getOutline(AffineTransform.getTranslateInstance(PW - 40 - adv(hl, hf), hb + 2)));
-            text(g, hl, hf, c, PW - 40, hb, RIGHT);
-            Font df = t.body(600, 18, 1);
-            text(g, dates, df, t.text, PW - 40, base(dates, df, 44 + 34 * 1.45, 18 * 1.45), RIGHT);
-        }
-
-        // the stack (430..1464): three blocks, space between
-        List<Object> aura = Json.list(b, "aura"), titles = Json.list(b, "titles"), firsts = Json.list(b, "firsts");
-        double hA = auraBlock(null, t, 40, 0, 1000, aura, legends ? "Final standing" : "Most Aura");
-        double hT = titleGrid(null, t, n, 40, 0, titles);
-        double hF = firstsBlock(null, t, n, 40, 0, firsts);
-        double gap = Math.max(10, (1034 - hA - hT - hF) / 2);
-        auraBlock(g, t, 40, 430, 1000, aura, legends ? "Final standing" : "Most Aura");
-        titleGrid(g, t, n, 40, 430 + hA + gap, titles);
-        firstsBlock(g, t, n, 40, 430 + hA + gap + hT + gap, firsts);
-
-        footer(g, t, server, season, footRight);
-        g.dispose();
-        return img;
-    }
-
-    private static void footer(Graphics2D g, Theme t, String server, String season, String right) {
-        double x = 40, w = 1000, top = PH - 22 - 58;
-        g.setColor(t.edge);
-        g.fillRect((int) x, (int) top, (int) w, 2);
-        double mid = top + 2 + 12 + 22;   // centre of the content row
-        double mw = mark(g, t, x, mid, t.logo != null ? 60 : 54);
-        Font f = t.body(600, 18, 0);
-        float fmg = text(g, "A FMG MOD", f, t.muted, x + mw + 16, base("A FMG MOD", f, mid - 13, 26), LEFT);
-        float rw = text(g, right, f, t.muted, x + w, base(right, f, mid - 13, 26), RIGHT);
-        String m = up(server + " · Season " + season);
-        double left = x + mw + 16 + fmg + 16, rightEdge = x + w - rw - 16;
-        Font mf = fit(t.head(24, 4), m, rightEdge - left, 14);
-        text(g, m, mf, t.text, (left + rightEdge) / 2, base(m, mf, mid - 17, 34.8), CENTER);
-    }
-
-    // The Ascendant (Most Aura) podium; g == null measures only. Returns the block height.
-    private static double auraBlock(Graphics2D g, Theme t, double x, double y, double w, List<Object> top, String small) {
-        double padTop = 14, titleH = 30 * 1.45, podPad = 18;
-        double colsW = w - 2 * podPad - 36, side = colsW / 3.25, mid = side * 1.25;
-        Map<String, Object> first = top.size() > 0 ? Json.map(top.get(0)) : null;
-        Map<String, Object> second = top.size() > 1 ? Json.map(top.get(1)) : null;
-        Map<String, Object> third = top.size() > 2 ? Json.map(top.get(2)) : null;
-        double h2 = pod(null, t, 0, 0, side, second, "2ND", false), h1 = pod(null, t, 0, 0, mid, first, "1ST", true),
-            h3 = pod(null, t, 0, 0, side, third, "3RD", false);
-        double podH = Math.max(h1, Math.max(h2, h3));
-        double total = padTop + titleH + 10 + podH + podPad;
-        if (g == null) return total;
-        panel(g, t, x, y, w, total);
-        sectitle(g, t, "The Ascendant", 30, small, x + w / 2, y + padTop, titleH);
-        double bottom = y + padTop + titleH + 10 + podH;
-        double cx = x + podPad;
-        pod(g, t, cx, bottom - h2, side, second, "2ND", false);
-        pod(g, t, cx + side + 18, bottom - h1, mid, first, "1ST", true);
-        pod(g, t, cx + side + 18 + mid + 18, bottom - h3, side, third, "3RD", false);
-        return total;
-    }
-
-    /** a section title: gold head text plus a small muted label */
-    private static void sectitle(Graphics2D g, Theme t, String title, double size, String small, double cx, double top, double lineH) {
-        String a = up(title);
-        Font af = t.head(size);
-        float aw = adv(a, af);
-        Font sf = t.body(600, 17, 2);
-        String s = small == null ? "" : up(small);
-        float sw = s.isEmpty() ? 0 : adv(s, sf);
-        double x0 = cx - (aw + (s.isEmpty() ? 0 : 14 + sw)) / 2;
-        float ab = base(a, af, top, lineH);
-        TextLayout l = lay(a, af);
-        gold(g, t, a, af, x0, ab, LEFT, ab - l.getAscent(), ab + l.getDescent());
-        if (!s.isEmpty()) text(g, s, sf, t.muted, x0 + aw + 14, base(s, sf, top, lineH), LEFT);
     }
 
     private static double pod(Graphics2D g, Theme t, double x, double y, double w, Map<String, Object> a, String rank, boolean first) {
@@ -770,19 +609,6 @@ final class Poster {
         return h;
     }
 
-    // the 4 RNGesus titles, 2 x 2; returns the grid height
-    private static double titleGrid(Graphics2D g, Theme t, Names n, double x, double y, List<Object> titles) {
-        double bw = (1000 - 18) / 2.0;
-        double bh = 2 * t.edgew + 14 + 34 * 1.05 + 2 + 16 * 1.45 + 8 + 3 * (6 + 23 * 1.45 + 6) + 12;
-        int rows = (titles.size() + 1) / 2;
-        double h = rows * bh + Math.max(0, rows - 1) * 18;
-        if (g == null) return h;
-        for (int i = 0; i < titles.size(); i++) {
-            titleBox(g, t, n, x + (i % 2) * (bw + 18), y + (i / 2) * (bh + 18), bw, bh, Json.map(titles.get(i)));
-        }
-        return h;
-    }
-
     private static void titleBox(Graphics2D g, Theme t, Names n, double x, double y, double w, double h, Map<String, Object> ti) {
         panel(g, t, x, y, w, h);
         String id = Json.str(ti, "id"), stat = Json.str(ti, "stat");
@@ -829,55 +655,183 @@ final class Poster {
         }
     }
 
-    // Firsts of the Season: 3 medal boxes; returns the block height
-    private static double firstsBlock(Graphics2D g, Theme t, Names n, double x, double y, List<Object> firsts) {
-        double titleH = 24 * 1.45, boxH = 2 * t.edgew + 12 + Math.max(58, 21 * 1.05 + 13 * 1.45 + 3 + 18 * 1.45) + 12;
-        double h = titleH + 8 + boxH;
-        if (g == null) return h;
-        String head = "FIRSTS OF THE SEASON";
-        Font hf = t.head(24);
-        float hb = base(head, hf, y, titleH);
-        TextLayout hl = lay(head, hf);
-        gold(g, t, head, hf, x + 500, hb, CENTER, hb - hl.getAscent(), hb + hl.getDescent());
-        int count = Math.max(1, firsts.size());
-        double bw = (1000 - 16 * (count - 1)) / count, by = y + titleH + 8;
-        for (int i = 0; i < firsts.size(); i++) {
+    // ---- wide posts: The Pantheon and Hall of Legends, 3 posts each (owner, 2026-12-12: the tall poster showed at about
+    // 240 x 350 in Discord; a 16:9 picture fills the chat width). Workbench design: Approvals > Wide posts.
+    static final int WW = 1200, WH = 675;
+    static final int AURA = 0, TITLES = 1, FIRSTS = 2;
+    static final String[][] SECTION = {{"Most Aura", "The Ascendant"}, {"The Titles", "Top 3 per RNGesus title"}, {"Firsts", "of the Season"}};
+
+    /** one of The Pantheon's 3 posts (part AURA, TITLES or FIRSTS) from FMGServerManagement_board.json */
+    static BufferedImage pantheonPart(Map<String, Object> b, Names n, Theme t, int part) {
+        String season = Json.str(b, "season") == null ? "?" : Json.str(b, "season");
+        String line = "Season " + season + " · Day " + Json.str(b, "seasonDay") + (b.get("ms") != null ? " · " + date(Json.num(b, "ms", 0), zone(b)) : "");
+        return wide(b, n, t, part, false, season, line);
+    }
+
+    /** one of the Hall of Legends' 3 posts from a seasonEnd event's final standings */
+    static BufferedImage legendsPart(Map<String, Object> fin, Names n, Theme t, int part) {
+        ZoneOffset z = zone(fin);
+        String start = Json.str(fin, "startDate") != null ? date(Json.str(fin, "startDate")) : date(Json.num(fin, "startMs", 0), z);
+        String end = Json.str(fin, "endDate") != null ? date(Json.str(fin, "endDate")) : date(Json.num(fin, "endMs", 0), z);
+        long days = Math.max(1, Math.round(Json.num(fin, "days", Json.num(fin, "seasonDay", 1))));
+        String season = Json.str(fin, "season") == null ? "?" : Json.str(fin, "season");
+        String line = "Season " + season + " · " + start + " – " + end + " · " + days + (days == 1 ? " day" : " days");
+        return wide(fin, n, t, part, true, season, line);
+    }
+
+    private static BufferedImage wide(Map<String, Object> b, Names n, Theme t, int part, boolean legends, String season, String line) {
+        BufferedImage img = new BufferedImage(WW, WH, BufferedImage.TYPE_INT_ARGB);
+        Graphics2D g = gfx(img);
+        wideBackground(g, t, legends ? ATROPOS : LACHESIS);   // Atropos cuts the thread (season over), Lachesis measures it
+        String server = Json.str(b, "server") == null ? "" : Json.str(b, "server");
+        // header row 26..128, everything centred on y 78: [laurel] SERVER  WHAT/line ... SECTION/small
+        double x = 40, mid = 78;
+        if (legends) {
+            Color c = t.thunder ? hex("#f5b53a") : hex("#ffd14d");
+            double s = .64;
+            AffineTransform old = g.getTransform();
+            g.translate(x, mid - 60 * s);
+            g.scale(s, s);
+            laurel(g, 0, 0, c);
+            g.setTransform(old);
+            Font nf = t.head(32);
+            text(g, season, nf, c, x + 60 * s, base(season, nf, mid - 60 * s, 120 * s), CENTER);
+            x += 120 * s + 16;
+        }
+        double secSize = t.thunder ? 40 : 30, smSize = t.thunder ? 20 : 17;
+        String sec = up(SECTION[part][0]), small = SECTION[part][1];
+        Font secF = t.head(secSize), smF = t.body(600, smSize, 0);
+        double rw = Math.max(adv(sec, secF), adv(small, smF));
+        double rTop = mid - (secSize + smSize * 1.45) / 2;
+        text(g, sec, secF, t.accent, 1160, base(sec, secF, rTop, secSize), RIGHT);
+        text(g, small, smF, t.muted, 1160, base(small, smF, rTop + secSize, smSize * 1.45), RIGHT);
+        String what = legends ? "HALL OF LEGENDS" : "THE PANTHEON", ln = up(line);
+        Font whatF = t.head(t.thunder ? 24 : 18, t.thunder ? 4 : 3), lineF = t.body(600, t.thunder ? 18 : 15, t.thunder ? 2 : 1);
+        double ww = Math.max(adv(what, whatF), adv(ln, lineF));
+        String big = up(server);
+        Font bigF = fit(t.head(t.thunder ? 54 : 40), big, Math.max(160, 1160 - rw - 24 - ww - 22 - x), 22);
+        double bigSize = bigF.getSize2D();
+        float bw = adv(big, bigF);
+        gold(g, t, big, bigF, x, base(big, bigF, mid - bigSize / 2, bigSize), LEFT, mid - bigSize / 2, mid + bigSize / 2);
+        double wx = x + bw + 22, wMax = 1160 - rw - 24 - wx;
+        Font wf = fit(whatF, what, wMax, 12), lf = fit(lineF, ln, wMax, 10);
+        double h1 = wf.getSize2D() * 1.3, h2 = lf.getSize2D() * 1.45, wTop = mid - (h1 + 4 + h2) / 2;
+        text(g, what, wf, t.accent2, wx, base(what, wf, wTop, h1), LEFT);
+        text(g, ln, lf, t.muted, wx, base(ln, lf, wTop + h1 + 4, h2), LEFT);
+        g.setColor(t.edge);
+        g.fillRect(40, 128, 1120, 2);
+        // body 150..587, the section centred in it
+        if (part == AURA) wideAura(g, t, 150, 587, Json.list(b, "aura"));
+        else if (part == TITLES) wideTitles(g, t, n, 150, 587, Json.list(b, "titles"));
+        else wideFirsts(g, t, n, 150, 587, Json.list(b, "firsts"));
+        wideFooter(g, t, server, season, (part + 1) + " / 3");
+        g.dispose();
+        return img;
+    }
+
+    static void wideBackground(Graphics2D g, Theme t, int fate) {
+        if (t.thunder) {
+            thunderBg(g, WW, WH);
+            if (t.art != null) g.drawImage(cardArt(t.art, true, .18), 640, 0, null);
+        } else {
+            defaultBg(g, WW, WH);
+            BufferedImage f = t.art == null ? null : fate(fate);
+            if (f != null) g.drawImage(cardArt(f, false, .24), 640, 0, null);
+            else chicken(g, 1200 - 40 - 150, 14, 150, rgba(255, 209, 77, .10));
+        }
+    }
+
+    /** Most Aura podium in one panel, drawn at 1.25 x the tall poster's size */
+    private static void wideAura(Graphics2D g, Theme t, double top, double bottom, List<Object> aura) {
+        double k = 1.25, pad = 18, gap = 22;
+        double colsW = (1120 - 2 * pad - 2 * gap) / k, side = colsW / 3.25, midW = side * 1.25;
+        Map<String, Object> first = aura.size() > 0 ? Json.map(aura.get(0)) : null;
+        Map<String, Object> second = aura.size() > 1 ? Json.map(aura.get(1)) : null;
+        Map<String, Object> third = aura.size() > 2 ? Json.map(aura.get(2)) : null;
+        double h2 = pod(null, t, 0, 0, side, second, "2ND", false), h1 = pod(null, t, 0, 0, midW, first, "1ST", true),
+            h3 = pod(null, t, 0, 0, side, third, "3RD", false);
+        double podH = Math.max(h1, Math.max(h2, h3));
+        double total = 14 + podH * k + pad, y = top + (bottom - top - total) / 2;
+        panel(g, t, 40, y, 1120, total);
+        AffineTransform old = g.getTransform();
+        g.translate(40 + pad, y + 14);
+        g.scale(k, k);
+        pod(g, t, 0, podH - h2, side, second, "2ND", false);
+        pod(g, t, side + gap / k, podH - h1, midW, first, "1ST", true);
+        pod(g, t, side + gap / k + midW + gap / k, podH - h3, side, third, "3RD", false);
+        g.setTransform(old);
+    }
+
+    /** the 4 RNGesus titles side by side, each box drawn at .92 x the tall poster's size */
+    private static void wideTitles(Graphics2D g, Theme t, Names n, double top, double bottom, List<Object> titles) {
+        double k = .92, gap = 16, bwR = (1120 - 3 * gap) / 4, bw = bwR / k;
+        double bh = 2 * t.edgew + 14 + 34 * 1.05 + 2 + 16 * 1.45 + 8 + 3 * (6 + 23 * 1.45 + 6) + 12;
+        double y = top + (bottom - top - bh * k) / 2;
+        for (int i = 0; i < Math.min(4, titles.size()); i++) {
+            AffineTransform old = g.getTransform();
+            g.translate(40 + i * (bwR + gap), y);
+            g.scale(k, k);
+            titleBox(g, t, n, 0, 0, bw, bh, Json.map(titles.get(i)));
+            g.setTransform(old);
+        }
+    }
+
+    /** Firsts of the Season: 3 big medal boxes */
+    private static void wideFirsts(Graphics2D g, Theme t, Names n, double top, double bottom, List<Object> firsts) {
+        int count = Math.max(1, Math.min(3, firsts.size()));
+        double gap = 20, bw = (1120 - gap * (count - 1)) / count, md = 87;
+        double boxH = 2 * t.edgew + 26 + md + 14 + 38 * 1.05 + 6 + 17 * 1.45 + 8 + 28 * 1.45 + 24;
+        double by = top + (bottom - top - boxH) / 2;
+        for (int i = 0; i < count && i < firsts.size(); i++) {
             Map<String, Object> f = Json.map(firsts.get(i));
-            double bx = x + i * (bw + 16);
+            double bx = 40 + i * (bw + gap), cx = bx + bw / 2, iw = bw - 2 * t.edgew - 32;
             panel(g, t, bx, by, bw, boxH);
             Color tc = TIER.get(letter(Json.str(f, "tier")));
-            double mx = bx + t.edgew + 14, my = by + (boxH - 58) / 2;
-            Ellipse2D medal = new Ellipse2D.Double(mx, my, 58, 58);
-            blur(g, alpha(tc, .6), 16, 1, false, 0, medal);
+            double my = by + t.edgew + 26;
+            Ellipse2D medal = new Ellipse2D.Double(cx - md / 2, my, md, md);
+            blur(g, alpha(tc, .6), 24, 1, false, 0, medal);
             g.setColor(rgba(0, 0, 0, .5));
             g.fill(medal);
             g.setColor(tc);
-            g.setStroke(new BasicStroke(4));
-            g.draw(new Ellipse2D.Double(mx + 2, my + 2, 54, 54));
-            Font mf = t.headBlack(22);
-            text(g, "1st", mf, tc, mx + 29, base("1st", mf, my, 58), CENTER);
-            double tx = mx + 58 + 12, tw = bx + bw - t.edgew - 14 - tx;
-            double textH = 21 * 1.05 + 13 * 1.45 + 3 + 18 * 1.45, ty = by + (boxH - textH) / 2;
+            g.setStroke(new BasicStroke(6));
+            g.draw(new Ellipse2D.Double(cx - md / 2 + 3, my + 3, md - 6, md - 6));
+            Font mf = t.headBlack(33);
+            text(g, "1st", mf, tc, cx, base("1st", mf, my, md), CENTER);
+            double ty = my + md + 14;
             String id = Json.str(f, "id");
             String name = up(n.title(id));
-            Font nf = fit(t.head(21), name, tw, 13);
-            text(g, name, nf, tc, tx, base(name, nf, ty, 21 * 1.05), LEFT);
-            ty += 21 * 1.05;
+            Font nf = fit(t.head(38), name, iw, 18);
+            text(g, name, nf, tc, cx, base(name, nf, ty, 38 * 1.05), CENTER);
+            ty += 38 * 1.05 + 6;
             String desc = FIRST_DESC.getOrDefault(id, n.deed(id));
-            Font df = t.body(500, 13, 0);
-            text(g, cut(desc, df, tw), df, t.muted, tx, base(desc, df, ty, 13 * 1.45), LEFT);
-            ty += 13 * 1.45 + 3;
+            Font df = t.body(500, 17, 0);
+            text(g, cut(desc, df, iw), df, t.muted, cx, base(desc, df, ty, 17 * 1.45), CENTER);
+            ty += 17 * 1.45 + 8;
             String who = Json.str(f, "player");
             if (who != null) {
-                String line = who + " · day " + Json.str(f, "seasonDay");
-                Font wf = t.body(700, 18, 0);
-                text(g, cut(line, wf, tw), wf, t.text, tx, base(line, wf, ty, 18 * 1.45), LEFT);
+                String l = who + " · day " + Json.str(f, "seasonDay");
+                Font wf = t.body(700, 28, 0);
+                text(g, cut(l, wf, iw), wf, t.text, cx, base(l, wf, ty, 28 * 1.45), CENTER);
             } else {
-                Font wf = t.body(500, 18, 2);
-                text(g, "UNCLAIMED", wf, t.muted, tx, base("UNCLAIMED", wf, ty, 18 * 1.45), LEFT);
+                Font wf = t.body(500, 26, 2);
+                text(g, "UNCLAIMED", wf, t.muted, cx, base("UNCLAIMED", wf, ty, 28 * 1.45), CENTER);
             }
         }
-        return h;
+    }
+
+    private static void wideFooter(Graphics2D g, Theme t, String server, String season, String right) {
+        double x = 40, w = 1120, top = WH - 18 - 52;
+        g.setColor(t.edge);
+        g.fillRect((int) x, (int) top, (int) w, 2);
+        double mid = top + 2 + 10 + 20;
+        double mw = mark(g, t, x, mid, t.logo != null ? 46 : 40);
+        Font f = t.body(600, 17, 0);
+        float fmg = text(g, "A FMG MOD", f, t.muted, x + mw + 14, base("A FMG MOD", f, mid - 13, 26), LEFT);
+        float rw = text(g, right, f, t.muted, x + w, base(right, f, mid - 13, 26), RIGHT);
+        String m = up(server + " · Season " + season);
+        double left = x + mw + 14 + fmg + 14, rightEdge = x + w - rw - 14;
+        Font mf = fit(t.head(22, 4), m, rightEdge - left, 12);
+        text(g, m, mf, t.text, (left + rightEdge) / 2, base(m, mf, mid - 16, 32), CENTER);
     }
 
     // ---- cards: achievement feed and title handoff --------------------------------------------------------------------
