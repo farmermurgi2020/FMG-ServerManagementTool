@@ -131,3 +131,34 @@ the test webhook wasn't used (the config edit hadn't been saved), an older seaso
 rule), and a hand-deleted post went unnoticed while its own section didn't change. Fixed: a new set deletes every earlier
 Pantheon post of that webhook (owner: the Hall of Legends keeps the history), and each board change checks the unchanged
 posts still exist.
+
+## Batch 6: live on the Thunderdome dedicated server, Workshop mod 0.1.3 + add-on 0.1.0
+Setup: the server's `Mods=` has ZombieBuddy, FMG-RNGesus, FMG Server Management and FMG Server Management - Discord, and
+`WorkshopItems=` has both Workshop IDs (3855306681, 3855307235). Close the PC runner (`tools/discord-local.cmd`) so only
+the server posts. Sandbox: **Poster theme** = Thunderdome, **Time zone** = your hours from UTC, **Count staff
+achievements** off. For L7 to L10 you need a second account with the normal player role (a friend, or a second PC).
+Afterwards I read the server console log (panel > Console, or `server-console.txt`) and `posted.json`.
+
+| ID | Test | Expected |
+|---|---|---|
+| L1 | Restart the server from the panel; read the console | `[FMGServerManagement] state loaded: ...` and `hooks installed: listening to FMG-RNGesus achievements`; `[FMGServerManagementDiscord] loaded (0.1.0)`, then `made .../config.json: paste the 3 webhook URLs there`; no errors from either mod |
+| L2 | Panel file manager: open `.cache/FMGServerManagementDiscord/config.json` (or `Zomboid/FMGServerManagementDiscord/`), paste the 3 real webhook URLs, save; upload `thunderdome.png` to the same folder | Within 5 s: `config loaded: pantheon set, feed set, legends set` and `Thunderdome art loaded (WxH)`; no `FONTS FAILED` line |
+| L3 | Join from your PC (Workshop copies, not `Zomboid/mods`) | ZombieBuddy asks once to approve the add-on's JAR; you get in normally; no error pop-ups |
+| L4 | Right-click > **FMG Server Management**; Status tab | The window opens; within ~3 minutes "English names: 123 of 123"; the storage folder line shows where the server writes (`Zomboid/Lua` on 42.22, `mod_storage` on 42.23) |
+| L5 | Season tab: **+ New season**, server name `Thunderdome`, the season number, Started on = the real start date, tick Free the 3 server-firsts, Start | Green reply line with the right season day; in **The Pantheon** channel 3 wide Thunderdome posts in order (1/3 Most Aura, 2/3 titles, 3/3 Firsts) |
+| L6 | As admin, unlock a Legendary with RNGesus debug | Console: `role check: <you> ... -> staff` and `has a staff role: achievements not tracked`; no feed card; Pantheon unchanged |
+| L7 | The player account earns (or gets from debug) a **Legendary** or **Mythic** | Feed channel: a Thunderdome card naming the player (and the item, if item-based); Pantheon post 1/3 shows "(edited)" (first edit on the dedicated server) |
+| L8 | The player takes a title you (staff) held, or 2 players swap a title (RNGesus debug: "Leaderboard: check now") | A handoff card in the feed (none for a handoff to staff); Pantheon post 2/3 edited; staff shown without a crown |
+| L9 | The player earns a server-first (Golem Breaker, Mark of Cain or Ten Plagues) | Feed card; Pantheon post 3/3 edited with the player's name under Firsts of the Season |
+| L10 | Restart the server from the panel; check the window and Discord | Same season and day; console `state loaded: last event #N, ...`; nothing posted twice; no new Pantheon set |
+| L11 | Delete Pantheon post 1/3 in Discord by hand; the player earns another posted achievement | All 3 Pantheon posts again in order; console `... was deleted in Discord; posting all 3 again` |
+| L12 | Next real day (after midnight in your sandbox time zone) | The window's season day went up by 1 |
+
+The Hall of Legends (end of season) is checked when the first real season ends; it passed in batches 3 and 5.
+
+**Result (2026-12-12, Workshop mod 0.1.3 + add-on 0.1.0, Thunderdome dedicated server):** 12 pass, 0 fail. Both mods run
+from the Workshop on the dedicated server: the add-on made its config, loaded the webhooks, the Thunderdome art and the
+fonts on Linux; players approve the JAR once; the season started with 3 Pantheon posts; staff were skipped; feed cards,
+Pantheon edits (first edit on the dedicated server), title handoffs and firsts posted; a restart posted nothing twice; a
+hand-deleted Pantheon post came back; the season day rolled over at midnight. The Hall of Legends is checked at the first
+real season end.

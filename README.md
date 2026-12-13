@@ -2,7 +2,7 @@
 
 A Project Zomboid **Build 42** multiplayer mod with server tools in one place.
 
-**Version 0.1.3 (alpha). Season tracking, the season window and the Discord add-on tested on a locally hosted server, Build 42.22.2 (2026-12-12); not yet on a dedicated server.**
+**Version 0.1.3 (alpha). Season tracking, the season window and the Discord add-on (0.1.0) passed on a locally hosted server (Build 42.22.2) and live on a dedicated server from the Workshop (2026-12-12).**
 
 ## Season achievements (FMG-RNGesus)
 With [FMG-RNGesus](https://steamcommunity.com/sharedfiles/filedetails/?id=3842780032) on the server, the mod counts every
@@ -36,7 +36,7 @@ Discord posters.
 - FMG-RNGesus is optional; without it nothing is tracked.
 
 ## Discord add-on (FMG Server Management - Discord)
-A separate mod, `FMGServerManagementDiscord` (0.1.0, not on the Workshop yet), that lets the game server post to Discord
+A separate mod, `FMGServerManagementDiscord` (0.1.0, Workshop 3855307235), that lets the game server post to Discord
 through webhooks. It needs **ZombieBuddy** and this mod. It does nothing on players' games, but every mod in `Mods=`
 must be on players' PCs too, so players load it and ZombieBuddy asks them once to approve its JAR.
 

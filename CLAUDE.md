@@ -9,8 +9,8 @@ Project Zomboid Build 42 server mod. Conventions and workflow: the owner's `pz-b
   Tests Pending (open tests from `docs/TEST-PLAN.md`, marks in git-ignored `docs/test-results.json`), Test History
   (`docs/test-history.json`). `docs/` holds approvals, the test plan and history. Server art (`tools/workbench/local-art/`) is git-ignored: never commit it.
 - Public repo: no server names, addresses, passwords, Discord IDs or webhook URLs anywhere in it.
-- Tested build: 42.22.2, locally hosted server (test batches 1 and 2, 2026-12-12, mod 0.1.1); not yet on a dedicated server. Storage calls work on 42.23 too.
-  Mod 0.1.3 (staff not tracked, RNGesus-style season window) and the Discord add-on 0.1.0 passed test batches 3 and 4 on a hosted game with the PC runner (2026-12-12); dedicated server next (batch 5, after the first Workshop upload).
+- Tested build: 42.22.2, locally hosted server (test batches 1 and 2, 2026-12-12, mod 0.1.1); dedicated server: see next line. Storage calls work on 42.23 too.
+  Mod 0.1.3 (staff not tracked, RNGesus-style season window) and the Discord add-on 0.1.0 passed test batches 3 to 5 on a hosted game with the PC runner and batch 6 live on the Thunderdome dedicated server from the Workshop (2026-12-12, 12 of 12). Hall of Legends on the dedicated server: at the first real season end.
 - Needs multiplayer (hosted or dedicated). FMG-RNGesus is optional: without it, achievements are not tracked.
 
 ## How it fits together
