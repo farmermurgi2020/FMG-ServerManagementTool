@@ -17,3 +17,6 @@ docs/test-results.json
 
 # Java poster previews (drawn by tools/build-java.sh; the Thunderdome ones contain server art)
 tools/workbench/java-previews/
+
+# poster originals (the mods ship poster.png / preview.png made from them)
+FMG_ServerManagment_*Poster.*
