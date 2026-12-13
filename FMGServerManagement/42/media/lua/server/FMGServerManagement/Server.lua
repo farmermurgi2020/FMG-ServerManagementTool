@@ -109,20 +109,37 @@ Events.EveryOneMinute.Add(function() pcall(askNames, false) end)
 -- state for the admin window ---------------------------------------------------------------------------------------
 local function count(t) local n = 0; for _ in pairs(t or {}) do n = n + 1 end; return n end
 
-local function describe(ev)
+-- one outbox event for the window's Events tab (the player's game adds the translated names)
+local function eventRow(ev)
     local st = S.get()
     local n = ev.ach and st.names.ach[ev.ach]
-    local title = n and n.t or ev.ach
-    if ev.kind == "unlock" then return (ev.first and "FIRST " or "") .. tostring(ev.tier) .. " " .. tostring(title) .. " - " .. tostring(ev.player) end
-    if ev.kind == "handoff" then return "Title " .. tostring(title) .. " -> " .. table.concat(ev.to or {}, ", ") end
-    if ev.kind == "seasonStart" then return "Season " .. tostring(ev.season) .. " started" end
-    if ev.kind == "seasonEnd" then return "Season ended" end
-    return tostring(ev.kind)
+    local row = { seq = ev.seq, ms = ev.ms, kind = ev.kind, ach = ev.ach, achName = n and n.t or nil, tier = ev.tier,
+                  first = ev.first and true or nil, season = ev.season }
+    if ev.kind == "unlock" then
+        row.player = ev.player
+        if type(ev.item) == "table" then
+            row.item = ev.item.custom or st.names.items[ev.item.type or ""] or ev.item.type
+            row.itemType = ev.item.type
+        end
+    elseif ev.kind == "handoff" then
+        row.player = table.concat(ev.from or {}, ", ") .. " > " .. table.concat(ev.to or {}, ", ")
+    else
+        row.player = ev.by
+    end
+    return row
+end
+
+local function sortedKeys(t)
+    local out = {}
+    for k in pairs(t or {}) do out[#out + 1] = k end
+    table.sort(out)
+    return out
 end
 
 local function stateFor()
     local st = S.get()
     local season = T.current()
+    local staff = T.countStaff() and {} or sortedKeys(st.staff)
     local out = {
         version = SM.VERSION, theme = SM.theme(), hooked = T.hooked, hookNote = T.hookNote, readOnly = S.readOnly,
         outbox = #st.outbox, eventSeq = st.eventSeq, boardRev = st.boardRev,
@@ -131,23 +148,35 @@ local function stateFor()
         folder = getModStorage and "Zomboid/mod_storage/fmgservermanagement" or "Zomboid/Lua",
         today = SM.dateText(SM.today()), zone = tonumber(SM.sandbox("TimeZone", 0)) or 0,
         feedNormal = SM.sandbox("FeedNormal", false) == true, feedRare = SM.sandbox("FeedRare", false) == true,
-        last = {}, history = {},
+        countStaff = T.countStaff(), staff = staff,
+        events = {}, history = {},
     }
     if season then
         local ach = 0
-        for _, p in pairs(season.players or {}) do ach = ach + count(p.ach) end
+        for name, p in pairs(season.players or {}) do if not T.isStaff(name) then ach = ach + count(p.ach) end end
+        local board = T.buildBoard(season)
+        local players = 0
+        for name in pairs(season.players or {}) do if not T.isStaff(name) then players = players + 1 end end
         out.season = { server = season.server, number = season.number, day = T.seasonDay(season),
                        since = SM.dateText(tonumber(season.startDate) or SM.dayIndex(season.startMs or 0)),
-                       players = count(season.players), achievements = ach }
+                       players = players, achievements = ach, top = board.aura, firsts = board.firsts }
     end
-    for i = #st.outbox, math.max(1, #st.outbox - 5), -1 do
-        local ev = st.outbox[i]
-        out.last[#out.last + 1] = "#" .. tostring(ev.seq) .. "  " .. describe(ev)
-    end
-    for i = #st.seasons, math.max(1, #st.seasons - 4), -1 do
+    for i = #st.outbox, math.max(1, #st.outbox - 19), -1 do out.events[#out.events + 1] = eventRow(st.outbox[i]) end
+    -- seasons, newest first; the form suggests the last server name and the next number
+    for i = #st.seasons, math.max(1, #st.seasons - 7), -1 do
         local s = st.seasons[i]
-        out.history[#out.history + 1] = tostring(s.server) .. " #" .. tostring(s.number) .. (s.endMs and " (ended)" or " (running)")
+        local f = s.final
+        local h = { server = s.server, number = s.number, running = (not s.endMs) and true or nil }
+        if f then
+            h.since, h.ended, h.days, h.top, h.firsts = f.startDate, f.endDate, f.days, f.aura, f.firsts
+        else
+            h.since = SM.dateText(tonumber(s.startDate) or SM.dayIndex(s.startMs or 0))
+            h.days = T.seasonDay(s)
+        end
+        out.history[#out.history + 1] = h
     end
+    local last = st.seasons[#st.seasons]
+    out.suggest = { server = last and last.server or "", number = last and ((tonumber(last.number) or 0) + 1) or 1 }
     return out
 end
 

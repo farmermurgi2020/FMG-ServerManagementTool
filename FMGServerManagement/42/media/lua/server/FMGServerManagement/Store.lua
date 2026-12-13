@@ -25,6 +25,7 @@ local function fresh()
         version = STATE_VERSION, seq = 0,
         seasons = {}, current = nil,
         names = { ach = {}, items = {} },
+        staff = {},
         eventSeq = 0, outbox = {}, boardRev = 0,
     }
 end
@@ -35,6 +36,7 @@ local function fill(st)
     if type(st.names.ach) ~= "table" then st.names.ach = {} end
     if type(st.names.items) ~= "table" then st.names.items = {} end
     if type(st.outbox) ~= "table" then st.outbox = {} end
+    if type(st.staff) ~= "table" then st.staff = {} end   -- name -> true: last seen with a staff role
     st.seq = tonumber(st.seq) or 0
     st.eventSeq = tonumber(st.eventSeq) or 0
     st.boardRev = tonumber(st.boardRev) or 0

@@ -66,6 +66,8 @@ public class Main {
             "feed": "",
             "legends": ""
           },
+          "_feedKeep_help": "How many feed posts are kept; older ones this add-on posted are deleted (oldest first). Smallest 2.",
+          "feedKeep": 100,
           "_test_help": "Optional: a test channel's webhook. When filled, EVERY post goes there instead of the 3 channels above.",
           "test": ""
         }

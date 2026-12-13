@@ -46,6 +46,32 @@ final class Poster {
         CIN_B = res("Cinzel-Bold"); CIN_BL = res("Cinzel-Black");
         INT_M = res("Inter-Medium"); INT_SB = res("Inter-SemiBold"); INT_B = res("Inter-Bold"); INT_XB = res("Inter-ExtraBold");
         INT_MI = res("Inter-MediumItalic");
+        FATES = pic("/art/fates.jpg");
+        LOGO = pic("/art/fmg-logo.png");
+    }
+
+    // FMG brand art for the Default theme (owner, 2026-12-12: fine for the public repo and mod): the FMG badge from the
+    // mod thumbnails, and the three Fates joined by their thread (Atropos | Lachesis | Clotho, 3 square panels)
+    private static BufferedImage FATES, LOGO;
+
+    private static BufferedImage pic(String path) {
+        try (InputStream in = Poster.class.getResourceAsStream(path)) {
+            if (in != null) return ImageIO.read(in);
+        } catch (Exception e) { Main.log("picture " + path + " unreadable: " + e); }
+        Main.log("picture missing from the JAR: " + path);
+        return null;
+    }
+
+    static final int ATROPOS = 0, LACHESIS = 1, CLOTHO = 2;
+    private static final BufferedImage[] FATE_PANELS = new BufferedImage[3];
+
+    static synchronized BufferedImage fate(int i) {
+        if (FATES == null) return null;
+        if (FATE_PANELS[i] == null) {
+            int w = FATES.getWidth() / 3;
+            FATE_PANELS[i] = FATES.getSubimage(i * w, 0, w, FATES.getHeight());
+        }
+        return FATE_PANELS[i];
     }
 
     private static Font res(String name) throws Exception {
@@ -66,7 +92,7 @@ final class Poster {
         boolean thunder;
         Color text, muted, accent, accent2, edge, panelTop, panelBot, footChicken;
         float edgew, rad, hdls;
-        BufferedImage art;
+        BufferedImage art, logo;   // art: Thunderdome the server's art, Default the Fates strip; logo: the FMG badge (both)
 
         Font head(double s) { return size(thunder ? ANTON : CIN_B, s, hdls); }
         Font head(double s, double ls) { return size(thunder ? ANTON : CIN_B, s, ls); }
@@ -90,10 +116,13 @@ final class Poster {
             t.edge = hex("#7a4a22"); t.edgew = 3; t.rad = 6; t.hdls = 2;
             t.panelTop = rgba(38, 24, 14, .88); t.panelBot = rgba(22, 14, 9, .92); t.footChicken = hex("#c98a45");
             t.art = art;
+            t.logo = LOGO;   // the FMG badge in the footers of both themes (owner, 2026-12-12)
         } else {
             t.text = hex("#eef1f6"); t.muted = hex("#9aa3b2"); t.accent = hex("#ffd14d"); t.accent2 = hex("#c9a64a");
             t.edge = hex("#2d3646"); t.edgew = 2; t.rad = 12; t.hdls = 1;
             t.panelTop = rgba(29, 35, 47, .92); t.panelBot = rgba(18, 22, 30, .94); t.footChicken = hex("#ffd14d");
+            t.art = FATES;
+            t.logo = LOGO;
         }
         return t;
     }
@@ -308,6 +337,13 @@ final class Poster {
         g.fill(at.createTransformedShape(chicken()));
     }
 
+    static double mark(Graphics2D g, Theme t, double x, double midY, double size) {
+        if (t.logo == null) { chicken(g, x, midY - size / 2, size, t.footChicken); return size; }
+        double w = size * t.logo.getWidth() / t.logo.getHeight();
+        g.drawImage(t.logo, (int) Math.round(x), (int) Math.round(midY - size / 2), (int) Math.round(w), (int) Math.round(size), null);
+        return w;
+    }
+
     static void crown(Graphics2D g, double x, double y, double w, Color c) {
         Path2D p = new Path2D.Double();
         p.moveTo(3, 30); p.lineTo(0, 6); p.lineTo(14, 16); p.lineTo(25, 0); p.lineTo(36, 16); p.lineTo(50, 6); p.lineTo(47, 30); p.closePath();
@@ -430,15 +466,39 @@ final class Poster {
             g.fillRect(0, 0, 1080, 430);
         } else {
             defaultBg(g, w, h);
+            if (t.art != null) g.drawImage(fadedBand(t.art), 0, 0, null);
             double r = Math.hypot(540, 258);
             Color c = rgba(255, 209, 77, .16);
             g.setPaint(new RadialGradientPaint(new Point2D.Double(540, 172), (float) r, new float[]{0, .55f, 1}, new Color[]{c, alpha(c, 0), alpha(c, 0)}));
             g.fillRect(0, 0, 1080, 430);
-            chicken(g, 540 - 105, 40, 210, rgba(255, 209, 77, .09));   // watermark (.10 at opacity .9)
+            if (t.art == null) chicken(g, 540 - 105, 40, 210, rgba(255, 209, 77, .09));   // watermark (.10 at opacity .9)
         }
     }
 
-    static void cardBackground(Graphics2D g, Theme t) {
+    private static BufferedImage bandCache, bandFrom;
+
+    /** the Fates strip 1080 wide at the top, fully shown down to y 170, faded out by y 380 (the title sits at 282) */
+    static synchronized BufferedImage fadedBand(BufferedImage art) {
+        if (bandFrom == art && bandCache != null) return bandCache;
+        int W = 1080, H = 430;
+        BufferedImage out = new BufferedImage(W, H, BufferedImage.TYPE_INT_ARGB);
+        Graphics2D g = gfx(out);
+        int ah = (int) Math.round(art.getHeight() * (double) W / art.getWidth());
+        g.drawImage(art, 0, (int) Math.round((H - ah) * .08), W, ah, null);
+        g.dispose();
+        for (int y = 0; y < H; y++) {
+            double k = .92 * (y < 170 ? 1 : Math.max(0, 1 - (y - 170) / 210.0));
+            for (int x = 0; x < W; x++) {
+                int p = out.getRGB(x, y);
+                out.setRGB(x, y, ((int) Math.round((p >>> 24) * k) << 24) | (p & 0xFFFFFF));
+            }
+        }
+        bandFrom = art;
+        bandCache = out;
+        return out;
+    }
+
+    static void cardBackground(Graphics2D g, Theme t, int fate) {
         if (t.thunder) {
             double len = 1200 * Math.sin(Math.toRadians(120)) + 630 * Math.abs(Math.cos(Math.toRadians(120)));
             double dx = Math.sin(Math.toRadians(120)) * len / 2, dy = -Math.cos(Math.toRadians(120)) * len / 2;
@@ -446,25 +506,26 @@ final class Poster {
                 new float[]{0, .6f, 1}, new Color[]{hex("#24170e"), hex("#120c08"), hex("#1d120a")}));
             g.fillRect(0, 0, 1200, 630);
             thunderGrid(g, 1200, 630);
-            if (t.art != null) g.drawImage(cardArt(t.art), 640, 0, null);
+            if (t.art != null) g.drawImage(cardArt(t.art, true, .18), 640, 0, null);
         } else {
             defaultBg(g, 1200, 630);
-            chicken(g, 1200 - 30 - 260, 630 - 20 - 260, 260, rgba(255, 209, 77, .06));
+            BufferedImage f = t.art == null ? null : fate(fate);
+            if (f != null) g.drawImage(cardArt(f, false, .24), 640, 0, null);
+            else chicken(g, 1200 - 30 - 260, 630 - 20 - 260, 260, rgba(255, 209, 77, .06));
         }
     }
 
-    private static BufferedImage cardArtCache;
-    private static BufferedImage cardArtFrom;
+    private static final Map<BufferedImage, BufferedImage> CARD_ART = new IdentityHashMap<>();
 
-    /** the art faded in the card's top-right corner: 560 wide, grayscale(.4) sepia(.5), opacity .18, fading left and down */
-    static synchronized BufferedImage cardArt(BufferedImage art) {
-        if (cardArtFrom == art && cardArtCache != null) return cardArtCache;
+    /** the art faded in the card's top-right corner: 560 wide, fading left and down; Thunderdome also grayscale(.4) sepia(.5) */
+    static synchronized BufferedImage cardArt(BufferedImage art, boolean sepia, double opacity) {
+        if (CARD_ART.containsKey(art)) return CARD_ART.get(art);
         int W = 560, H = 420;
         BufferedImage out = new BufferedImage(W, H, BufferedImage.TYPE_INT_ARGB);
         Graphics2D g = gfx(out);
         g.drawImage(art, 0, 0, W, (int) Math.round(art.getHeight() * (double) W / art.getWidth()), null);
         g.dispose();
-        double a = .6, s = .5;   // 1 - amount
+        double a = sepia ? .6 : 1, s = sepia ? .5 : 1;   // 1 - amount (1 = no filter)
         double[][] gray = {{.2126 + .7874 * a, .7152 - .7152 * a, .0722 - .0722 * a}, {.2126 - .2126 * a, .7152 + .2848 * a, .0722 - .0722 * a},
             {.2126 - .2126 * a, .7152 - .7152 * a, .0722 + .9278 * a}};
         double[][] sep = {{.393 + .607 * s, .769 - .769 * s, .189 - .189 * s}, {.349 - .349 * s, .686 + .314 * s, .168 - .168 * s},
@@ -477,11 +538,10 @@ final class Poster {
             double r2 = sep[0][0] * r1 + sep[0][1] * g1 + sep[0][2] * b1, g2 = sep[1][0] * r1 + sep[1][1] * g1 + sep[1][2] * b1,
                 b2 = sep[2][0] * r1 + sep[2][1] * g1 + sep[2][2] * b1;
             double mx = Math.min(1, x / (W * .55)), my = y < H * .6 ? 1 : Math.max(0, 1 - (y - H * .6) / (H * .4));
-            int al = (int) Math.round((p >>> 24) * .18 * mx * my);
+            int al = (int) Math.round((p >>> 24) * opacity * mx * my);
             out.setRGB(x, y, al << 24 | clamp(r2) << 16 | clamp(g2) << 8 | clamp(b2));
         }
-        cardArtFrom = art;
-        cardArtCache = out;
+        CARD_ART.put(art, out);
         return out;
     }
 
@@ -590,12 +650,12 @@ final class Poster {
         g.setColor(t.edge);
         g.fillRect((int) x, (int) top, (int) w, 2);
         double mid = top + 2 + 12 + 22;   // centre of the content row
-        chicken(g, x, mid - 27, 54, t.footChicken);
+        double mw = mark(g, t, x, mid, t.logo != null ? 60 : 54);
         Font f = t.body(600, 18, 0);
-        float fmg = text(g, "A FMG MOD", f, t.muted, x + 54 + 16, base("A FMG MOD", f, mid - 13, 26), LEFT);
+        float fmg = text(g, "A FMG MOD", f, t.muted, x + mw + 16, base("A FMG MOD", f, mid - 13, 26), LEFT);
         float rw = text(g, right, f, t.muted, x + w, base(right, f, mid - 13, 26), RIGHT);
         String m = up(server + " · Season " + season);
-        double left = x + 54 + 16 + fmg + 16, rightEdge = x + w - rw - 16;
+        double left = x + mw + 16 + fmg + 16, rightEdge = x + w - rw - 16;
         Font mf = fit(t.head(24, 4), m, rightEdge - left, 14);
         text(g, m, mf, t.text, (left + rightEdge) / 2, base(m, mf, mid - 17, 34.8), CENTER);
     }
@@ -823,9 +883,9 @@ final class Poster {
     // ---- cards: achievement feed and title handoff --------------------------------------------------------------------
     static final int CW = 1200, CH = 630;
 
-    private static Graphics2D cardShell(BufferedImage img, Theme t, String tier) {
+    private static Graphics2D cardShell(BufferedImage img, Theme t, String tier, int fate) {
         Graphics2D g = gfx(img);
-        cardBackground(g, t);
+        cardBackground(g, t, fate);
         Color tc = TIER.get(tier);
         double fw = switch (tier) { case "N" -> 3; case "R" -> 4; default -> 6; };
         double glow = switch (tier) { case "N" -> 0; case "R" -> 22; case "L" -> 40; default -> 54; };
@@ -857,9 +917,9 @@ final class Poster {
         if (Json.str(ev, "seasonDay") != null) parts.add("Day " + Json.str(ev, "seasonDay"));
         if (ev.get("ms") != null) parts.add(date(Json.num(ev, "ms", 0), zone(ev)));
         String line = String.join(" · ", parts);
-        chicken(g, 350, 560 - 34, 34, t.footChicken);
+        double mw = mark(g, t, 350, 560 - 17, t.logo != null ? 40 : 34);
         Font f = t.body(600, 18, 0);
-        text(g, cut(line, f, 770 - 46), f, t.muted, 350 + 34 + 12, base(line, f, 560 - 34, 34), LEFT);
+        text(g, cut(line, f, 770 - mw - 12), f, t.muted, 350 + mw + 12, base(line, f, 560 - 34, 34), LEFT);
     }
 
     /** top of the card body: tier line, big name, description, divider; returns the y after the divider */
@@ -885,7 +945,7 @@ final class Poster {
         String tier = letter(Json.str(ev, "tier"));
         Color tc = TIER.get(tier);
         BufferedImage img = new BufferedImage(CW, CH, BufferedImage.TYPE_INT_ARGB);
-        Graphics2D g = cardShell(img, t, tier);
+        Graphics2D g = cardShell(img, t, tier, CLOTHO);   // Clotho spins: a new achievement
         String id = Json.str(ev, "ach");
         String name = n.title(id);
         boolean first = Boolean.TRUE.equals(ev.get("first"));
@@ -921,7 +981,7 @@ final class Poster {
         String tier = letter(Json.str(ev, "tier"));
         Color tc = TIER.get(tier);
         BufferedImage img = new BufferedImage(CW, CH, BufferedImage.TYPE_INT_ARGB);
-        Graphics2D g = cardShell(img, t, tier);
+        Graphics2D g = cardShell(img, t, tier, LACHESIS);   // Lachesis measures: a title changes hands
         String id = Json.str(ev, "ach"), stat = Json.str(ev, "stat");
         double y = cardHead(g, t, tc, "Title handoff", n.title(id), 66, TITLE_DESC.getOrDefault(stat, n.deed(id))) + 6;
         List<String> to = Json.strings(ev.get("to")), from = Json.strings(ev.get("from"));

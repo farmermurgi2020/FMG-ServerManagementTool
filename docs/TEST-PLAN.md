@@ -74,3 +74,40 @@ Discord add-on mod in the hosted game**: the PC runner below does its job. Start
 | D13 | After the tests: remove `"test"` and `"feedKeep"` from the config (the real channels are used from batch 4 on) | Next runner start says `pantheon set, feed set, legends set` |
 
 Title handoff cards need a second player taking a title: checked on the dedicated server (batch 4).
+
+**Result (2026-12-12, mod 0.1.2 + add-on 0.1.0, locally hosted server + PC runner):** 11 pass, 2 fail. Every poster,
+edit in place, Pantheon re-post after a manual delete, catch-up after a runner restart, Hall of Legends and the new
+season's Pantheon work. D7 and D13 failed on the setup, not the add-on: the config template had no `feedKeep` line, so
+the feed kept the default 100 (11 posts, nothing to delete). Fixed: `feedKeep` is now in the template and in the PC
+config. D7 and D13 are repeated in batch 4.
+
+## Batch 4: staff not tracked, new season window, D7 retest (Batch 3 notes), hosted game, mod 0.1.3 + add-on 0.1.0
+Setup: mod 0.1.3 in `Zomboid/mods` (copied already, new season window included). In `%USERPROFILE%\.fmg-discord\config.json`
+keep the `"test"` webhook and set `"feedKeep": 2`. Close any open runner, then start `tools/discord-local.cmd` (it
+picks up the rebuilt add-on). Host a game with FMG-RNGesus and FMG Server Management, your admin account, debug mode,
+a season running. Afterwards I read the runner window, `coop-console.txt` and `posted.json`.
+
+| ID | Test | Expected |
+|---|---|---|
+| ST1 | Sandbox **Count staff achievements** is off (default). As admin, unlock a **Legendary** achievement with RNGesus debug | RNGesus shows it earned; **no** feed card; server log: `<you> has a staff role: achievements not tracked` |
+| ST2 | Check The Pantheon after ST1 | Edited once: your name is gone from Most Aura, the title rankings and Firsts of the Season (batch 3 counts included) |
+| ST3 | As admin, earn a server-first (Golem Breaker, Mark of Cain or Ten Plagues) with RNGesus debug | Server log: `server-first ... earned by staff (<you>): freed again for players`; RNGesus shows that first unclaimed again; no feed card |
+| ST4 | Sandbox: turn **Count staff achievements** on; unlock another achievement | A feed card posts; you're back on The Pantheon (your batch 3 counts + this one; the ST1 achievement stays uncounted) |
+| ST5 | Turn **Count staff achievements** off again | The next Pantheon edit drops you again |
+| D7 | With `"feedKeep": 2`: after ST4 the feed has more than 2 posts | The oldest posts are deleted; only the last 2 stay |
+| W1 | Right-click > **FMG Server Management** | The new window: tabs Season / Events / Status in the title bar, looks like the approved mockup |
+| W2 | Season tab with a season running | Day, players, achievements, start date; Most Aura top 3; firsts; staff not tracked listed |
+| W3 | **End season…**, confirm; then pick **+ New season** and start the next one (tick Free the 3 server-firsts) | Hall of Legends posts; the start form works; the green reply line shows; a new Pantheon posts |
+| W4 | Events tab; **Send test event** | Latest events listed newest first with tier chips; the test post appears in Discord |
+| W5 | Status tab | Every check shown with green / gold / grey dots; values match the old window's lines |
+| W6 | Options > Display > Font Size one step larger, reopen the window | The whole window grows with the font; nothing overlaps or is cut off |
+| D13 | After the tests: remove `"test"` and `"feedKeep"` from the config | Next runner start says `pantheon set, feed set, legends set` |
+
+Staff as title holder (no crown, no handoff to staff) needs a second player: checked on the dedicated server (batch 5).
+
+**Result (2026-12-12, mod 0.1.3 + add-on 0.1.0, locally hosted server + PC runner):** 13 pass after one round of fixes.
+First round: the staff filter didn't work (the check looked RNGesus's player names up as account names), the board waited for the next achievement after a role or option change, the Events tab showed "?" for
+the "·" character the game font lacks, and End season used the game's old pop-up behind the window. Fixed: players are
+found the way RNGesus names them, server managers always count as staff, a role check line in the log, the board is
+rebuilt within a minute of a change, plain separators, an in-window confirmation. Log: `role check: <admin> role
+admin, manager true -> staff`, Ten Plagues freed again after a staff claim. D7 (feed trimmed to 2) passed.

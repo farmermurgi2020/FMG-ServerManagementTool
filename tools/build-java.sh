@@ -4,13 +4,14 @@
 #   tools/build-java.sh            build + draw previews (tools/workbench/java-previews, git-ignored)
 #   tools/build-java.sh --no-draw  build only
 # JDK 25 (same major as the game's jre64). No game JAR needed: the add-on reaches the game by reflection only.
-# Bundled in the JAR: java/res/fonts (4 OFL fonts) and the RNGesus gem layers (tools/workbench/gems).
+# Bundled in the JAR: java/res/fonts (4 OFL fonts), the RNGesus gem layers (tools/workbench/gems) and the FMG brand
+# art for the Default theme (java/res/art: the FMG badge and the three Fates; owner, 2026-12-12: fine for the public repo).
 # File dates are pinned (jar --date), so the same source gives the same JAR hash: ZombieBuddy asks players to
 # approve an unsigned JAR once per new hash.
 set -u
 cd "$(dirname "$0")/.." || exit 1
 JDK="${JDK:-$USERPROFILE/tools/jdk25}"
-OUTJAR="FMGServerManagementDiscord/42/media/java/FMGServerManagementDiscord.jar"
+OUTJAR="${OUTJAR:-FMGServerManagementDiscord/42/media/java/FMGServerManagementDiscord.jar}"   # OUTJAR=... builds elsewhere (e.g. while a test run has the JAR open)
 BUILD="${TEMP:-/tmp}/fmg_smdiscord_java"
 [ -f "$JDK/bin/javac.exe" ] || { echo "  missing: $JDK/bin/javac.exe"; exit 1; }
 
@@ -23,6 +24,7 @@ newest=$(printf '%s\n%s\n' "$jv" "$mv" | sort -V | tail -1)
 rm -rf "$BUILD"; mkdir -p "$BUILD/classes/fonts" "$BUILD/classes/gems" "$(dirname "$OUTJAR")"
 cp java/res/fonts/*.ttf java/res/fonts/OFL-*.txt "$BUILD/classes/fonts/"
 cp tools/workbench/gems/aura_*.png "$BUILD/classes/gems/"
+mkdir -p "$BUILD/classes/art" && cp java/res/art/* "$BUILD/classes/art/"
 mapfile -t SRC < <(find java/src -name '*.java' | sort)
 "$JDK/bin/javac.exe" --release 25 -encoding UTF-8 -Xlint:-options -d "$(cygpath -w "$BUILD/classes")" "${SRC[@]}" \
     || { echo "  javac failed"; exit 1; }

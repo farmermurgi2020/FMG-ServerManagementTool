@@ -1,6 +1,6 @@
 # Roadmap: FMG Server Management Tool
 Stage: alpha
-Current version: 0.1.2 (Discord add-on 0.1.0)
+Current version: 0.1.3 (Discord add-on 0.1.0)
 
 ## In progress
 - [ ] RM-1 RNGesus achievement seasons: counting, board, firsts, events outbox, season window (feature) – Lua part passed test batches 1 and 2 on a hosted game (0.1.1); dedicated-server test after the first Workshop upload; mid-season start with real start date added

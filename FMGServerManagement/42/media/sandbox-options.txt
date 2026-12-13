@@ -16,6 +16,14 @@ option FMGServerManagement.FeedRare
     translation = FMGServerManagement_FeedRare,
 }
 
+option FMGServerManagement.CountStaff
+{
+    type = boolean,
+    default = false,
+    page = FMGServerManagement,
+    translation = FMGServerManagement_CountStaff,
+}
+
 option FMGServerManagement.TimeZone
 {
     type = integer,

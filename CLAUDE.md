@@ -10,14 +10,14 @@ Project Zomboid Build 42 server mod. Conventions and workflow: the owner's `pz-b
   (`docs/test-history.json`). `docs/` holds approvals, the test plan and history. Server art (`tools/workbench/local-art/`) is git-ignored: never commit it.
 - Public repo: no server names, addresses, passwords, Discord IDs or webhook URLs anywhere in it.
 - Tested build: 42.22.2, locally hosted server (test batches 1 and 2, 2026-12-12, mod 0.1.1); not yet on a dedicated server. Storage calls work on 42.23 too.
-  Mod 0.1.2 (time zone in the board / events for the posters) and the Discord add-on 0.1.0 are built but **not tested yet** (test batch 3 from this PC, then batch 4 on the dedicated server).
+  Mod 0.1.3 (staff not tracked, RNGesus-style season window) and the Discord add-on 0.1.0 passed test batches 3 and 4 on a hosted game with the PC runner (2026-12-12); dedicated server next (batch 5, after the first Workshop upload).
 - Needs multiplayer (hosted or dedicated). FMG-RNGesus is optional: without it, achievements are not tracked.
 
 ## How it fits together
 - The mod is Lua only (no Java). It counts FMG-RNGesus achievements per season, keeps the board (Most Aura top 3,
   4 titles top 3, Firsts of the Season) and writes events to files in its storage folder
   (42.22: `Zomboid/Lua`, 42.23: `Zomboid/mod_storage/fmgservermanagement`).
-- Discord (RM-2, add-on 0.1.0 built, untested): the separate add-on mod `FMGServerManagementDiscord` (ZombieBuddy JAR,
+- Discord (RM-2, add-on 0.1.0, passed on a hosted game): the separate add-on mod `FMGServerManagementDiscord` (ZombieBuddy JAR,
   Java source `java/src/fmg/smdiscord`) reads those files on the game server every 5 s, draws the posters (Java
   redraw of the Workbench designs, `Poster.java`) and posts them through 3 webhooks (`Herald.java`); config, art and
   `posted.json` live in `Zomboid/FMGServerManagementDiscord/` on the server. Events wait (in order) while a webhook
@@ -38,10 +38,13 @@ Project Zomboid Build 42 server mod. Conventions and workflow: the owner's `pz-b
 - 2026-12-12: Feed keeps the last 100 posts (unlocks and handoffs together) and deletes older ones. Legendary / Mythic always post; Normal and Rare only by sandbox option (default off). Why: owner's call.
 - 2026-12-12: Achievement text = title + requirement only, never the Aura FX rewards; achievements earned on an item name the item (its custom name when renamed). Why: owner's call.
 - 2026-12-12: Season start asks for server name and season number; a checkbox also frees the 3 server-firsts (Golem Breaker too). Why: owner's call.
-- 2026-12-12: Themes: Default (ships with the mod) and Thunderdome; the Thunderdome art and the real FMG logo stay on the server / helper, not in the mod or repo. Why: public repo, owner's images.
+- 2026-12-12: Themes: Default (ships with the mod) and Thunderdome; the Thunderdome art stays on the server, not in the mod or repo. Why: public repo, owner's images. **Changed for the FMG brand art, see 2026-12-12 (brand art).**
 - 2026-12-12: Feed and handoff cards show the RNGesus socket of the tier with a gem of the tier colour (Normal diamond, Rare circle, Legendary triangle, Mythic hexagon). Why: owner, Workbench notes.
 - 2026-12-12: Absorb PhunServer, Safe User Login, Map All Known Fix and ForestClean into this mod; keep PhunLib (PhunSprinters uses it); don't merge FMG Vehicle Zoning or the Soft Reset Tool. Why: owner's call.
 - 2026-12-12: Admin rights = role capability ChangeAndReloadServerOptions (or access level "admin"). Why: custom roles fail an access-level compare in 42.22.
 - 2026-12-12: The Thunderdome theme ships in the public mod; any server can use it, the poster name is the server name typed at season start. The server name may appear in the public repo, never IPs or credentials. Why: owner's call. Rejected: renaming the public theme to Arena.
 - 2026-12-12 (RM-2 build): Add-on name "FMG Server Management - Discord", ID `FMGServerManagementDiscord`. On its first start on a server it skips the events already in the outbox and posts only the board. Webhook names and pictures are set by the owner in Discord (the add-on never overrides them; owner named them after the three Fates). Fonts Anton, Oswald, Cinzel, Inter (OFL) are committed in `java/res/fonts` and bundled in the JAR. Webhook URLs live only in config files outside the repo: the PC test copy at `%USERPROFILE%\.fmg-discord\config.json`, the server copy in `Zomboid/FMGServerManagementDiscord/`. Why: owner's answers, 2026-12-12.
+- 2026-12-12 (brand art): The FMG brand art may be in the public repo and mod: the FMG badge (hard-hat chicken from the mod thumbnails) and the three Fates witch chickens (the webhook pictures). The Default theme uses them, bundled in the add-on's JAR (`java/res/art`): the Fates joined by their thread (Atropos | Lachesis | Clotho) as the poster's top art, Clotho faded on achievement cards, Lachesis on handoff cards, the FMG badge in the footers instead of the stand-in chicken. Thunderdome keeps its approved look, except the FMG badge in its footers too (owner, same day). Why: owner, "the FMG logo is fine for the public repo, it is my brand". The Thunderdome art still stays off the repo.
+- 2026-12-12 (Batch 3 notes): Staff accounts (every role other than the default player role) are not tracked: no Most Aura, title rankings, Firsts of the Season or feed posts (handoffs to staff included); they still earn the achievements in RNGesus for testing. Sandbox option "Count staff achievements" (default off) turns tracking back on. A server-first earned by staff is freed again in RNGesus at once, so a player can still be first. Why: owner, admins test with their own accounts.
+- 2026-12-12 (Batch 3 notes): The season window gets the RNGesus admin panel look (RNGesus's UI kit copied into this mod, no RNGesus dependency); a Workbench mockup is approved first, then built in Lua. Why: owner, "the UI is very mundane".
 - 2026-12-12: Poster designs approved in the Workbench (both themes: The Pantheon, feed cards, handoff card, Hall of Legends). The helper (RM-2) draws exactly these designs. Why: owner's approval.

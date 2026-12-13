@@ -45,6 +45,81 @@ T.needAch, T.needItems = {}, {}
 local function wantAch(id) if not S.get().names.ach[id] then T.needAch[id] = true end end
 local function wantItem(fullType) if fullType and not S.get().names.items[fullType] then T.needItems[fullType] = true end end
 
+-- staff (owner, 2026-12-12): staff accounts earn achievements in RNGesus but are not tracked, unless the sandbox option
+-- "Count staff achievements" is on. Roles are checked whenever the player is online and remembered (state.staff), so
+-- an offline staff member stays filtered and a role change applies the next time they are seen.
+function T.countStaff() return SM.sandbox("CountStaff", false) == true end
+
+local roleLogged = {}   -- name -> true once its role was logged this session (Batch 4 ST1: the check needs to show its work)
+function T.noteStaff(name, player)
+    if not name or not player then return end
+    local m = S.get().staff
+    local v = SM.isStaffPlayer(player) or nil
+    if not roleLogged[name] then
+        roleLogged[name] = true
+        SM.log("role check: " .. name .. " role " .. tostring(SM.roleName(player)) .. ", manager " .. tostring(SM.isManager(player))
+            .. " -> " .. (v and "staff" or "player"))
+    end
+    if m[name] ~= v then
+        m[name] = v
+        T.staffChanged = true
+        S.markDirty(false)
+        SM.log(name .. (v and " has a staff role: achievements not tracked" or " has a player role: achievements tracked"))
+    end
+end
+
+-- The online player RNGesus knows by this name. RNGesus names players with AuraAch.who (username, else display name),
+-- so the same function is used here; the account name and the character's name are tried as well.
+local function onlinePlayer(name)
+    local r = R()
+    local who = r and r.AuraAch and r.AuraAch.who
+    local found
+    pcall(function()
+        local list = getOnlinePlayers()
+        for i = 0, list:size() - 1 do
+            local p = list:get(i)
+            local n1 = who and who(p) or nil
+            local ok2, n2 = pcall(function() return p:getUsername() end)
+            local ok3, n3 = pcall(function() return p:getDisplayName() end)
+            if n1 == name or (ok2 and n2 == name) or (ok3 and n3 == name) then found = p; return end
+        end
+    end)
+    if not found then pcall(function() found = getPlayerFromUsername(name) end) end
+    return found
+end
+
+function T.isStaff(name)
+    if not name or T.countStaff() then return false end
+    local p = onlinePlayer(name)
+    if p then T.noteStaff(name, p) end
+    return S.get().staff[name] == true
+end
+
+-- every online player's role, noted when a season board is built (players who are online but earn nothing yet)
+function T.noteOnlineStaff()
+    local r = R()
+    local who = r and r.AuraAch and r.AuraAch.who
+    if not who then return end
+    pcall(function()
+        local list = getOnlinePlayers()
+        for i = 0, list:size() - 1 do
+            local p = list:get(i)
+            local n = who(p)
+            if n and n ~= "?" then T.noteStaff(n, p) end
+        end
+    end)
+end
+
+-- a server-first a staff account took is freed in RNGesus at once, so a player can still be first
+function T.freeFirst(id, name)
+    local A, r = Aura(), R()
+    local ok, err = pcall(function()
+        A.setTaken(id, nil)
+        if r.AuraNet then r.AuraNet.recordDirty = true end
+    end)
+    SM.log("server-first " .. tostring(id) .. " earned by staff (" .. tostring(name) .. "): " .. (ok and "freed again for players" or ("freeing FAILED: " .. tostring(err))))
+end
+
 -- events -----------------------------------------------------------------------------------------------------------
 function T.push(ev)
     local st = S.get()
@@ -111,6 +186,10 @@ local function countKey(a, item)
 end
 
 local function onEarned(name, a, item)
+    if a and T.isStaff(name) then
+        if SM.FIRST_SET[a.id] then T.freeFirst(a.id, name) end
+        return
+    end
     local season = T.current()
     if not season or not a or not SM.TIER_POINTS[a.tier] then return end
     if not count(season, name, a, countKey(a, item)) then return end
@@ -141,13 +220,14 @@ function T.onClaim(player, a)
     if not a or a.title ~= nil then return end
     local r = R()
     local name = r and r.AuraAch and r.AuraAch.who(player)
+    if name then T.noteStaff(name, player) end
     if name and name ~= "?" then onEarned(name, a, nil) end
 end
 
 local function holderSet(rec, id)
     local out = {}
     local t = rec and rec.titles and rec.titles[id]
-    if t and type(t.holders) == "table" then for n in pairs(t.holders) do out[n] = true end end
+    if t and type(t.holders) == "table" then for n in pairs(t.holders) do if not T.isStaff(n) then out[n] = true end end end
     return out
 end
 
@@ -175,7 +255,9 @@ function T.onBoard(entries, before)
     if not season then return end
     season.stats = season.stats or {}
     for _, e in ipairs(entries or {}) do
-        if e and e.name and type(e.stats) == "table" then
+        if e and e.name and T.isStaff(e.name) then
+            season.stats[e.name] = nil
+        elseif e and e.name and type(e.stats) == "table" then
             season.stats[e.name] = { kills = tonumber(e.stats.kills) or 0, skills = tonumber(e.stats.skills) or 0,
                                      alive = tonumber(e.stats.alive) or 0, pvp = tonumber(e.stats.pvp) or 0 }
         end
@@ -263,11 +345,13 @@ local function auraTop(season)
         return r
     end
     for name, p in pairs(season.players or {}) do
-        local r = row(name)
-        r.at = tonumber(p.at) or 0
-        for _, tier in pairs(p.ach or {}) do
-            local L = SM.TIER_LETTER[tier]
-            if L then r[L] = r[L] + 1; r.total = r.total + 1; r.points = r.points + SM.TIER_POINTS[tier] end
+        if not T.isStaff(name) then   -- Kahlua is Lua 5.1: no goto
+            local r = row(name)
+            r.at = tonumber(p.at) or 0
+            for _, tier in pairs(p.ach or {}) do
+                local L = SM.TIER_LETTER[tier]
+                if L then r[L] = r[L] + 1; r.total = r.total + 1; r.points = r.points + SM.TIER_POINTS[tier] end
+            end
         end
     end
     -- titles count only while held (owner, 2026-12-12)
@@ -305,7 +389,7 @@ local function titleRows(season)
             local list = {}
             for name, st in pairs(season.stats or {}) do
                 local v = tonumber(st[a.title]) or 0
-                if v > 0 then list[#list + 1] = { name = name, value = v } end
+                if v > 0 and not T.isStaff(name) then list[#list + 1] = { name = name, value = v } end
             end
             table.sort(list, function(x, y) if x.value ~= y.value then return x.value > y.value end return x.name < y.name end)
             local rows = {}
@@ -324,6 +408,7 @@ local function firsts(season)
         if a then
             wantAch(id)
             local f = season.firsts and season.firsts[id]
+            if f and T.isStaff(f.player) then f = nil end
             out[#out + 1] = { id = id, tier = a.tier, player = f and f.player or nil, seasonDay = f and f.seasonDay or nil }
         end
     end
@@ -340,6 +425,7 @@ end
 function T.refreshBoard()
     local season = T.current()
     if not season then return end
+    T.noteOnlineStaff()
     local board = T.buildBoard(season)
     local text = SM.Json.encode(board)
     board.seasonDay = T.seasonDay(season)
@@ -406,6 +492,20 @@ function T.finish(by)
     SM.log("season ended: " .. tostring(season.server) .. " #" .. tostring(season.number) .. " by " .. tostring(by))
     return true, "Season " .. tostring(season.number) .. " ended; its final standings went to the outbox for the Hall of Legends."
 end
+
+-- once a minute: a role change or the "Count staff achievements" option changes the board without anyone earning anything
+local lastCount
+Events.EveryOneMinute.Add(function()
+    if not T.hooked then return end
+    pcall(T.noteOnlineStaff)
+    local cs = T.countStaff()
+    if T.staffChanged or cs ~= lastCount then
+        T.staffChanged = false
+        if lastCount ~= nil then SM.log("staff tracking changed: board rebuilt") end
+        lastCount = cs
+        pcall(T.refreshBoard)
+    end
+end)
 
 Events.OnServerStarted.Add(function()
     S.load()

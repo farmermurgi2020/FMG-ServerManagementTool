@@ -3,7 +3,7 @@ FMGServerManagement = FMGServerManagement or {}
 local SM = FMGServerManagement
 
 SM.MODULE = "FMGServerManagement"
-SM.VERSION = "0.1.2"
+SM.VERSION = "0.1.3"
 
 -- file names in the mod's storage folder (Build 42.22: Zomboid/Lua; 42.23: Zomboid/mod_storage/fmgservermanagement,
 -- which still reads a file from Zomboid/Lua until the mod first writes it there)
@@ -49,6 +49,28 @@ function SM.cleanText(s, maxLen)
     if s == "" then return nil end
     if #s > (maxLen or 80) then s = s:sub(1, maxLen or 80) end
     return s
+end
+
+-- Staff (owner, 2026-12-12): every role other than the player roles. The game's default roles for players are "user"
+-- (also new users) and "priority" (decompiled zombie.characters.Roles); the server's own defaults are read too when the
+-- Roles class is reachable from Lua. No role at all counts as a player.
+function SM.roleName(player)
+    local ok, name = pcall(function() return player:getRole():getName() end)
+    if ok and type(name) == "string" then return name end
+    return nil
+end
+
+function SM.isStaffPlayer(player)
+    if not player then return false end
+    -- server managers are staff whatever their role is called (Batch 4 ST1: the hosting admin was counted)
+    if SM.isManager(player) then return true end
+    local name = SM.roleName(player)
+    if not name then return false end
+    local players = { user = true, priority = true }
+    pcall(function() players[Roles.getDefaultForUser():getName()] = true end)
+    pcall(function() players[Roles.getDefaultForNewUser():getName()] = true end)
+    pcall(function() players[Roles.getDefaultForPriorityUser():getName()] = true end)
+    return not players[name]
 end
 
 -- Role check: the access level is the role name in 42.22 (custom roles fail an "admin" compare), so check the

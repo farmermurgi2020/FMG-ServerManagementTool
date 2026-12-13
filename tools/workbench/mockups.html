@@ -142,6 +142,41 @@ main{padding:24px;max-width:1400px;margin:0 auto}
 .t-default .wm{position:absolute;left:50%;top:40px;transform:translateX(-50%);opacity:.9}
 .t-default.card .art{position:absolute;right:30px;bottom:20px;opacity:.06}
 .poster>*,.card>*{z-index:1}
+/* Season window mockup: the RNGesus admin panel's look (UI_Kit.lua K.C + UI_AdminPanel.lua colours), drawn at the 16px font size */
+.pz{--bg:#1b1e21;--p2:#23272b;--line:#3a4046;--soft:#2c3136;--title:#121416;--row:#22262a;--sel:#262a2e;--fg:#e9e6df;--mut:#9aa1a8;--dim:#5f666d;
+  --gold:#e9c45c;--ink:#1d1a10;--well:#15181b;--off:#181b1e;--ok:#8fe38f;--bad:#ff8f8f;
+  width:860px;height:560px;background:var(--bg);border:1px solid var(--line);border-radius:4px;box-shadow:0 8px 28px rgba(0,0,0,.45);
+  font:13px/1.25 "Segoe UI",Arial,sans-serif;color:var(--fg);display:flex;flex-direction:column;overflow:hidden;position:relative}
+.pz .tb{height:34px;background:var(--title);border-bottom:1px solid var(--line);display:flex;align-items:flex-end;padding:0 10px;gap:2px}
+.pz .tab{padding:0 16px;height:28px;line-height:28px;border:1px solid var(--line);border-bottom:none;border-radius:6px 6px 0 0;background:var(--off);color:var(--mut)}
+.pz .tab.on{background:var(--bg);color:var(--fg);margin-bottom:-1px;height:29px}
+.pz .brand{margin-left:auto;align-self:center;letter-spacing:2px;color:var(--mut);font-size:12px}
+.pz .x{width:16px;height:16px;border:1px solid var(--line);align-self:center;margin-left:10px;color:var(--mut);font-size:12px;line-height:14px;text-align:center}
+.pz .body{flex:1;display:flex;min-height:0}
+.pz .side{width:270px;border-right:1px solid var(--soft);flex:none}
+.pz .side h4,.pz .main h4{margin:0;padding:10px 14px;letter-spacing:2px;color:var(--gold);font-weight:600;font-size:12px}
+.pz .side .r{padding:5px 14px;border-top:1px solid var(--soft);position:relative}
+.pz .side .r.sel{background:var(--sel)} .pz .side .r.sel:before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--gold)}
+.pz .side .r small{display:block;color:var(--mut)}
+.pz .main{flex:1;padding:4px 16px;overflow:hidden}
+.pz .main h4{padding:10px 0 6px}
+.pz .muted{color:var(--mut)} .pz .dim{color:var(--dim)} .pz .gold{color:var(--gold)} .pz .ok{color:var(--ok)} .pz .bad{color:var(--bad)}
+.pz .tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:6px 0 12px}
+.pz .tile{background:var(--well);border:1px solid var(--line);border-radius:3px;padding:8px 10px}
+.pz .tile b{display:block;font-size:20px;color:var(--fg);font-weight:600} .pz .tile span{letter-spacing:1px;font-size:11px;color:var(--mut)}
+.pz .btn{display:inline-block;border:1px solid var(--line);background:var(--bg);border-radius:3px;padding:4px 12px;color:var(--fg)}
+.pz .btn.gold{border-color:var(--gold);background:var(--ink);color:var(--gold)} .pz .btn.red{border-color:var(--bad);color:var(--bad)}
+.pz .field{display:grid;grid-template-columns:150px 1fr;align-items:center;gap:6px 10px;margin:4px 0}
+.pz .in{background:var(--well);border:1px solid var(--line);border-radius:3px;padding:4px 8px;color:var(--fg)}
+.pz .tick{display:inline-block;width:12px;height:12px;border:1px solid var(--gold);background:var(--ink);vertical-align:-2px;margin-right:8px;text-align:center;line-height:11px;font-size:10px;color:var(--gold)}
+.pz table{width:100%;border-collapse:collapse} .pz th{text-align:left;letter-spacing:1px;font-size:11px;color:var(--mut);font-weight:500;padding:4px 6px;border-bottom:1px solid var(--soft)}
+.pz td{padding:5px 6px;border-bottom:1px solid var(--row)}
+.pz .chip{display:inline-block;font-size:11px;padding:0 6px;border:1px solid;border-radius:3px;letter-spacing:1px}
+.pz .N{color:#c9c4b8} .pz .R{color:#5ea8ff} .pz .L{color:#ffbf47} .pz .M{color:#b87aff}
+.pz .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px}
+.pz .foot{height:30px;background:var(--title);border-top:1px solid var(--line);display:flex;align-items:center;padding:0 12px;gap:6px;color:var(--mut)}
+.pz .foot .btn{margin-left:6px;padding:2px 10px}
+.pz .msg{margin:8px 0;padding:6px 10px;border-left:3px solid var(--ok);background:var(--well)}
 </style>
 </head>
 <body>
@@ -151,6 +186,7 @@ main{padding:24px;max-width:1400px;margin:0 auto}
   <button data-theme="default">Default theme</button>
   <button data-theme="names">Channel names</button>
   <button data-theme="java">Java posters (RM-2)</button>
+  <button data-theme="window">Season window</button>
 </header>
 <main id="main"></main>
 
@@ -296,7 +332,7 @@ function javaPage() {
     <div><div style="color:#949ba4;font-size:12px;margin-bottom:4px">HTML design (approved)</div><div class="scale" style="width:${w * s}px;height:${h * s}px"><div class="inner" style="transform:scale(${s})">${html}</div></div></div>
     <div><div style="color:#949ba4;font-size:12px;margin-bottom:4px">Java (what the server posts)</div><a href="/java/${png}?v=${v}" target="_blank"><img src="/java/${png}?v=${v}" style="display:block;width:${w * s}px;height:${h * s}px;border-radius:6px" alt="${png} missing: run tools/build-java.sh"></a></div></div>`;
   let out = `<div class="note">The add-on draws the posters in Java on the game server. Left: the HTML design you approved; right: the Java drawing of the same sample data (click to open full size).
-    Known differences: the handoff card shows no value under "Taken from" (the game sends only the new holder's value). Approve each when the Java one matches.</div>`;
+    Known differences: the handoff card shows no value under "Taken from" (the game sends only the new holder's value). Default theme (owner, 2026-12-12): the Java posters use the FMG brand art instead of the stand-in chicken (the three Fates at the top and on the cards, the FMG badge in the footers), so they differ from the HTML on purpose. Approve each when the Java one matches.</div>`;
   for (const th of ["thunder", "default"]) {
     const T = th === "thunder" ? "Thunderdome" : "Default (FMG)";
     out += item(`java.${th}.leaderboard`, `${T}: The Pantheon`, pair(leaderboard(th), 1080, 1560, `${th}-leaderboard.png`, .38), "Same layout, fonts and colours as the approved poster?");
@@ -307,9 +343,70 @@ function javaPage() {
   return out;
 }
 
+// Batch 3 notes (owner, 2026-12-12): the season window in the RNGesus admin panel's look; mockup first, then Lua
+function pzWin(tab, body, foot) {
+  const tabs = [["season", "Season"], ["events", "Events"], ["status", "Status"]]
+    .map(([id, l]) => `<div class="tab ${id === tab ? "on" : ""}">${l}</div>`).join("");
+  return `<div class="pz"><div class="tb">${tabs}<div class="brand">FMG SERVER MANAGEMENT</div><div class="x">✕</div></div>
+    <div class="body">${body}</div><div class="foot">${foot}</div></div>`;
+}
+const pzFoot = (extra = "") => `<span><span class="dot" style="background:#8fe38f"></span>RNGesus hooked · outbox 0 waiting · board rev 26</span><span style="margin-left:auto"></span>${extra}<span class="btn">Refresh</span>`;
+const pzSide = sel => `<div class="side"><h4>SEASONS</h4>
+  <div class="r ${sel === 1 ? "sel" : ""}">Season 1 · Thunderdome <span class="ok" style="float:right">running</span><small>since 2026-09-12 · day 92</small></div>
+  <div class="r ${sel === 0 ? "sel" : ""}">Season 0 · Thunderdome<small>2026-06-01 to 2026-09-11 · 103 days</small></div>
+  <div class="r ${sel === -1 ? "sel" : ""}"><span class="gold">+ New season</span><small>start the next one</small></div></div>`;
+function windowPage() {
+  const running = pzWin("season", pzSide(1) + `<div class="main"><h4>SEASON 1 · THUNDERDOME</h4>
+    <div class="tiles"><div class="tile"><span>DAY</span><b>92</b></div><div class="tile"><span>PLAYERS</span><b>14</b></div>
+      <div class="tile"><span>ACHIEVEMENTS</span><b>212</b></div><div class="tile"><span>STARTED</span><b style="font-size:15px;padding-top:4px">2026-09-12</b></div></div>
+    <h4>LEADERS</h4>
+    <table><tr><th>MOST AURA</th><th>N</th><th>R</th><th>L</th><th>M</th></tr>
+      <tr><td><span class="gold">1</span>&nbsp; Rook</td><td class="N">12</td><td class="R">6</td><td class="L">3</td><td class="M">1</td></tr>
+      <tr><td><span class="gold">2</span>&nbsp; Vex</td><td class="N">9</td><td class="R">7</td><td class="L">2</td><td class="M">0</td></tr>
+      <tr><td><span class="gold">3</span>&nbsp; Kestrel</td><td class="N">11</td><td class="R">3</td><td class="L">1</td><td class="M">0</td></tr></table>
+    <p class="muted" style="margin:10px 0 4px">Firsts of the Season: <span class="fg">Golem Breaker</span> Rook · <span>Mark of Cain</span> Vex · <span>Ten Plagues</span> <span class="dim">unclaimed</span></p>
+    <p class="muted" style="margin:4px 0 12px">Staff not tracked: <span style="color:var(--fg)">AdminKate, ModBob</span> <span class="dim">(sandbox "Count staff achievements" is off)</span></p>
+    <span class="btn red">End season…</span> <span class="dim" style="margin-left:8px">posts the Hall of Legends poster and freezes the board</span></div>`, pzFoot());
+  const fresh = pzWin("season", pzSide(-1) + `<div class="main"><h4>START A SEASON</h4>
+    <p class="muted" style="margin:0 0 8px">No season is running. Achievements are counted from the moment it starts; earlier ones are not rebuilt.</p>
+    <div class="field"><span>Server name</span><span class="in">Thunderdome</span>
+      <span>Season number</span><span class="in" style="width:60px">2</span>
+      <span>Start date</span><span><span class="in" style="display:inline-block;width:110px">2026-12-12</span> <span class="dim">&nbsp;blank = today (2026-12-12, UTC-5)</span></span></div>
+    <p style="margin:12px 0"><span class="tick">✓</span>Free the 3 server-firsts (Golem Breaker, Mark of Cain, Ten Plagues)</p>
+    <span class="btn gold">Start season</span>
+    <div class="msg">Season 1 of Thunderdome ended. Hall of Legends poster queued.</div></div>`, pzFoot());
+  const ev = [["29", "19:42", "Unlock", "Rook", "Lord of the Dead", "L"], ["28", "19:40", "Handoff", "Vex → Rook", "Lord of the Dead", "L"],
+    ["27", "19:12", "Unlock", "Kestrel", "Age of Copper · “Old Faithful”", "N"], ["26", "18:55", "First", "Vex", "Mark of Cain", "M"],
+    ["25", "18:31", "Unlock", "Juno", "Iron Lung", "R"], ["24", "18:02", "Test", "AdminKate", "Test event", "N"]];
+  const events = pzWin("events", `<div class="main" style="padding-top:2px"><h4>LATEST EVENTS <span class="dim" style="letter-spacing:0;font-weight:400">· what the Discord add-on reads from the outbox</span></h4>
+    <table><tr><th>#</th><th>TIME</th><th>KIND</th><th>PLAYER</th><th>ACHIEVEMENT / TITLE</th><th>TIER</th></tr>
+    ${ev.map(e => `<tr><td class="dim">${e[0]}</td><td class="muted">${e[1]}</td><td>${e[2]}</td><td>${e[3]}</td><td>${e[4]}</td><td><span class="chip ${e[5]}">${{ N: "NORMAL", R: "RARE", L: "LEGENDARY", M: "MYTHIC" }[e[5]]}</span></td></tr>`).join("")}</table>
+    <p class="dim" style="margin:10px 0">Staff achievements are not listed here: they are not tracked while "Count staff achievements" is off.</p></div>`,
+    pzFoot(`<span class="btn">Send test event</span>`));
+  const row = (c, k, v, n) => `<tr><td><span class="dot" style="background:${c}"></span>${k}</td><td>${v}</td><td class="dim">${n || ""}</td></tr>`;
+  const status = pzWin("status", `<div class="main" style="padding-top:2px"><h4>STATUS</h4><table>
+    <tr><th>CHECK</th><th>NOW</th><th>NOTE</th></tr>
+    ${row("#8fe38f", "RNGesus", "hooked", "Aura.unlock, AuraAch.earnClaim, AuraAch.checkBoard")}
+    ${row("#8fe38f", "Storage folder", "Zomboid/Lua", "where the add-on reads the outbox")}
+    ${row("#8fe38f", "Outbox", "0 waiting · event 29 · board rev 26", "")}
+    ${row("#e9c45c", "Names", "86 of 90 achievements · 12 items · 4 pending", "a player's game sends the English names")}
+    ${row("#8fe38f", "Theme", "Thunderdome", "sandbox option")}
+    ${row("#8fe38f", "Time zone", "UTC-5", "season days roll over at midnight here")}
+    ${row("#9aa1a8", "Staff tracking", "off: 2 staff accounts not tracked", "sandbox \"Count staff achievements\"")}
+    ${row("#9aa1a8", "Normal / Rare in the feed", "off / off", "sandbox options")}</table></div>`, pzFoot());
+  return `<div class="note">The season window redrawn in the RNGesus admin panel's look: same dark frame, tabs in the title bar, gold spaced headings, gold selected row, footer bar with status and buttons.
+    Three tabs: <b>Season</b> (seasons list on the left like the admin panel's Settings tab; the running season or the start form on the right), <b>Events</b> (the latest outbox events), <b>Status</b> (every check in one table).
+    Drawn here at the 16px font size; in game it scales with the Font Size option like the RNGesus windows. Player names are made up.</div>` +
+    item("window.season", "Season tab: a season running", running, "Right-click → FMG Server Management. Tiles, Most Aura top 3, firsts, the staff accounts left out, and End season (asks to confirm).") +
+    item("window.start", "Season tab: starting a season", fresh, "Shown when no season runs or “+ New season” is picked. The green line is the reply to the last action.") +
+    item("window.events", "Events tab", events, "Latest 6 outbox events, newest first, tier as a coloured chip. Send test event lives in the footer here.") +
+    item("window.status", "Status tab", status, "Green ok, gold needs a look, grey just information. Replaces the six lines of the old window.");
+}
+
 function render(theme) {
   const m = document.getElementById("main");
   if (theme === "java") { m.innerHTML = javaPage(); return wire(); }
+  if (theme === "window") { m.innerHTML = windowPage(); return wire(); }
   if (theme === "names") {
     m.innerHTML = `<div class="note">Discord channel names: name first, purpose in brackets. If Discord refuses brackets in a name, the same words go in with dashes.</div>` +
       item("channels", "Proposed channel names", `<div class="dc" style="padding:16px;font-size:16px;line-height:2">
@@ -366,7 +463,7 @@ document.querySelectorAll("header.wb button").forEach(b => b.onclick = () => {
   render(b.dataset.theme);
 });
 fetch("/api/approvals").then(r => r.json()).then(d => { saved = d.items || {}; }).catch(() => {}).finally(() => {
-  const start = ["thunder", "default", "names", "java"].includes(location.hash.slice(1)) ? location.hash.slice(1) : "thunder";
+  const start = ["thunder", "default", "names", "java", "window"].includes(location.hash.slice(1)) ? location.hash.slice(1) : "thunder";
   document.querySelectorAll("header.wb button").forEach(x => x.classList.toggle("on", x.dataset.theme === start));
   render(start);
 });

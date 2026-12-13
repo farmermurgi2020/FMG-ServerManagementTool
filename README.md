@@ -2,7 +2,7 @@
 
 A Project Zomboid **Build 42** multiplayer mod with server tools in one place.
 
-**Version 0.1.2 (alpha). Season tracking tested on a locally hosted server, Build 42.22.2 (2026-12-12); not yet on a dedicated server.**
+**Version 0.1.3 (alpha). Season tracking, the season window and the Discord add-on tested on a locally hosted server, Build 42.22.2 (2026-12-12); not yet on a dedicated server.**
 
 ## Season achievements (FMG-RNGesus)
 With [FMG-RNGesus](https://steamcommunity.com/sharedfiles/filedetails/?id=3842780032) on the server, the mod counts every
@@ -13,8 +13,13 @@ achievement players earn during a season and keeps a board:
 - **The 4 RNGesus titles**: the top 3 players for each.
 - **Firsts of the Season**: who took the 3 server-first achievements.
 
-Admins start and end seasons in-game: right-click the world → **FMG Server Management**. Ending a season saves its final
-standings.
+Admins start and end seasons in-game: right-click the world → **FMG Server Management**. The window has three tabs:
+**Season** (the running season, past seasons, start a new one), **Events** (the latest events for Discord) and **Status**
+(every check in one table). Ending a season saves its final standings.
+
+Staff accounts (every role other than the player roles, and anyone with server-manager rights) still earn achievements
+in RNGesus but are not tracked: no Most Aura, title rankings, Firsts of the Season or Discord posts. A server-first a
+staff account earns is freed again at once, so a player can still be first.
 
 The mod writes its data to its own storage folder (`Zomboid/Lua` on 42.22, `Zomboid/mod_storage/fmgservermanagement` on
 42.23). It never changes the world save or player files. The optional **Discord add-on** (below) turns those files into
@@ -24,6 +29,7 @@ Discord posters.
 - **Post Normal achievements** / **Post Rare achievements**: also send these tiers to the Discord feed (off by default).
 - **Poster theme**: Default or Thunderdome.
 - **Time zone**: hours from UTC; the season's days and the posters' dates follow it.
+- **Count staff achievements**: track staff accounts like players (off by default).
 
 ## Requirements
 - Multiplayer (hosted or dedicated server). Enable the mod on the server and on clients.

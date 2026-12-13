@@ -4,6 +4,8 @@
     "Sandbox_FMGServerManagement_FeedNormal_tooltip": "Also post Normal RNGesus achievements to the Discord achievement feed. Legendary and Mythic ones always post. Every achievement still counts for Most Aura.",
     "Sandbox_FMGServerManagement_FeedRare": "Post Rare achievements",
     "Sandbox_FMGServerManagement_FeedRare_tooltip": "Also post Rare RNGesus achievements to the Discord achievement feed. The season's firsts always post.",
+    "Sandbox_FMGServerManagement_CountStaff": "Count staff achievements",
+    "Sandbox_FMGServerManagement_CountStaff_tooltip": "Off: accounts with a staff role (admin, moderator, GM, overseer, observer or any custom role other than the player roles) still earn RNGesus achievements, but they don't count for Most Aura, the title rankings or Firsts of the Season and aren't posted to Discord. A server-first a staff account earns is freed again so a player can still be first. On: staff count like players.",
     "Sandbox_FMGServerManagement_TimeZone": "Time zone (hours from UTC)",
     "Sandbox_FMGServerManagement_TimeZone_tooltip": "When a new season day starts: midnight in this time zone. Season day 1 is the start date; every real day after it adds one. Eastern Standard Time is -5 (Eastern Daylight Time -4).",
     "Sandbox_FMGServerManagement_Theme": "Poster theme",
