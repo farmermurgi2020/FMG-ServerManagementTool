@@ -11,5 +11,13 @@
     "Sandbox_FMGServerManagement_Theme": "Poster theme",
     "Sandbox_FMGServerManagement_Theme_tooltip": "The look of the Discord posters. Thunderdome is a rusty arena look that uses the art placed in the helper's art folder (without it the Default look is used). The name on the posters is the server name typed when a season starts.",
     "Sandbox_FMGServerManagement_Theme_option1": "Default",
-    "Sandbox_FMGServerManagement_Theme_option2": "Thunderdome"
+    "Sandbox_FMGServerManagement_Theme_option2": "Thunderdome",
+    "Sandbox_FMGServerManagement_Profiler": "Server profiler (from the next restart)",
+    "Sandbox_FMGServerManagement_Profiler_tooltip": "Measures which mods cost the server the most time. Lua: a report in the server console and in LuaEventProfiler.txt in the mod's storage folder. Java (needs the Discord add-on): Java Flight Recorder files every 30 minutes and at shutdown in Zomboid/FMGServerManagement/profiler. Switching it on or off takes effect at the next server restart. Off: nothing is measured.",
+    "Sandbox_FMGServerManagement_ProfilerReport": "Profiler report every",
+    "Sandbox_FMGServerManagement_ProfilerReport_tooltip": "How often the Lua report is printed and LuaEventProfiler.txt rewritten. Shorter shows short lag bursts more clearly; longer prints fewer lines (about 45 lines per report). The whole-session totals in the file are the same either way. Changes apply from the next report, no restart needed.",
+    "Sandbox_FMGServerManagement_ProfilerReport_option1": "30 seconds",
+    "Sandbox_FMGServerManagement_ProfilerReport_option2": "1 minute",
+    "Sandbox_FMGServerManagement_ProfilerReport_option3": "2 minutes",
+    "Sandbox_FMGServerManagement_ProfilerReport_option4": "5 minutes"
 }

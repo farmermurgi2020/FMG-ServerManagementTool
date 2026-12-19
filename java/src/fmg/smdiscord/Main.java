@@ -8,14 +8,15 @@ import java.util.List;
 /**
  * FMG Server Management - Discord (RM-2). Started by ZombieBuddy on every game that has the mod (plain JAR path:
  * ZombieBuddy's server-only path is skipped on dedicated servers, probe 2026-12-12). On a player's game it does
- * nothing; on the game server it reads the main mod's files and posts to Discord (Herald).
+ * nothing; on the game server it reads the main mod's files and posts to Discord (Herald), and runs the server
+ * profiler's Java recorder when its switch file exists (Profiler, 0.1.1).
  * Server folder: <Zomboid>/FMGServerManagementDiscord/ holds config.json (webhook URLs), posted.json and
  * thunderdome.png. Nothing in it is ever logged or shipped with the mod.
  * Uses no game classes at compile time (reflection only), so the same JAR also runs on a PC (LocalRun) for tests.
  */
 public class Main {
     /** the add-on version of the last Java change (tools/build-java.sh checks it against mod.info) */
-    public static final String VERSION = "0.1.0";
+    public static final String VERSION = "0.1.1";
     static final String TAG = "[FMGServerManagementDiscord] ";
     static volatile boolean local;
 
@@ -75,8 +76,10 @@ public class Main {
 
     private static void serverRun() {
         if (!waitForServer()) { log("not the game server: the Discord add-on does nothing here"); return; }
-        try { Thread.sleep(5000); } catch (InterruptedException e) { return; }
         Path cache = cacheDir();
+        // server profiler, Java part (off unless its switch file exists; prints nothing when off)
+        try { Profiler.startIfOn(cache); } catch (Throwable e) { log("server profiler: not available here (" + e + ")"); }
+        try { Thread.sleep(5000); } catch (InterruptedException e) { return; }
         Path base = cache.resolve("FMGServerManagementDiscord");
         try {
             Files.createDirectories(base);

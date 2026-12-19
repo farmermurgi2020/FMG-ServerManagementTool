@@ -162,3 +162,36 @@ fonts on Linux; players approve the JAR once; the season started with 3 Pantheon
 Pantheon edits (first edit on the dedicated server), title handoffs and firsts posted; a restart posted nothing twice; a
 hand-deleted Pantheon post came back; the season day rolled over at midnight. The Hall of Legends is checked at the first
 real season end.
+
+## Batch 7: error spam fix + server profiler (RM-9), mod 0.1.4 + add-on 0.1.1
+Part A runs on a hosted game with the local copy (both mods mirrored to `Zomboid\mods` **and** the Workshop upload
+folders, so the game can't load an older copy). Part B runs on Thunderdome after the Workshop upload. The profiler is
+switched in the sandbox options (FMG Server Management page): **Server profiler** (on/off, from the next restart) and
+**Profiler report every** (30 s, 1, 2 or 5 min; default 2 min; applies from the next report). The mod keeps the file
+`FMGServerManagement_profiler.txt` ("on" / "off") in its storage folder in step with the option, because the profiler
+starts before the server reads its sandbox settings. Java mods don't run in a hosted game's server, so the Java recorder
+is tested only on Thunderdome (PC test 2026-12-19: files every interval, CPU samples in each, the last one saved at exit;
+no file and "off" both stay off). Afterwards I read `coop-console.txt` / `console.txt` (part A) and pull the server's
+console and files over SFTP (part B). An earlier part A run with a hand-made switch file (2026-12-19) passed; it showed
+2,903 hitch lines in 11 minutes (the server runs 10 ticks a second), so hitch lines now start at 250 ms.
+
+| ID | Test | Expected |
+|---|---|---|
+| PA1 | Host a game (Server profiler off), join, stay 2 minutes | `coop-console.txt`: `[FMGServerManagement] state loaded ...`; no `[FMG-SM Profiler]` or `[LuaEventProfiler]` lines; no Lua errors from FMG Server Management |
+| PA2 | Still in: admin > Sandbox Options > FMG Server Management: **Server profiler** on, **Profiler report every** 30 seconds; apply. Quit | `coop-console.txt`: `[FMG-SM Profiler] switched ON in the sandbox options: takes effect at the next restart`; `Zomboid\mod_storage\fmgservermanagement\FMGServerManagement_profiler.txt` says `on` |
+| PA3 | Host again, join, stay 4 minutes; after 2 minutes set **Profiler report every** to 1 minute | `[FMG-SM Profiler] Lua profiler ON ...` near the top, `[LuaEventProfiler] active (2.5), report every 30 s ...`, reports 30 s apart, then 1 minute apart after the change; other mods named; few or no hitch lines; no Lua errors from FMG Server Management |
+| PA4 | While in: `LuaEventProfiler.txt` in the same folder; your game's `console.txt` | The file is rewritten with each report and has the "whole session" lists; your `console.txt` has no `[FMG-SM Profiler]` or `[LuaEventProfiler]` lines |
+| PA5 | Still in: **Server profiler** off; apply. Quit, host once more, join, stay 1 minute | `switched OFF in the sandbox options ...`; the file says `off`; the next hosted session has no profiler lines |
+| PB1 | After the upload: restart Thunderdome (Server profiler off), join, stay 5 minutes | Server console: no `getDefaultForUser` lines and no Lua errors from FMG Server Management after you join; `[FMGServerManagementDiscord] loaded (0.1.1)`; no `[FMG-SM Profiler]` lines; ZombieBuddy asks you once to approve the add-on's new JAR |
+| PB2 | In game: **Server profiler** on, **Profiler report every** 2 minutes; restart from the panel | Before the restart: `switched ON ...`. After: `[FMG-SM Profiler] Lua profiler ON ...` and `[FMG-SM Profiler] Java recording ON -> /home/container/.cache/FMGServerManagement/profiler/fmgsm_<date>_part01.jfr ...` |
+| PB3 | Stay on (or let players play) for 35 minutes | `LuaEventProfiler.txt` in `.cache/mod_storage/fmgservermanagement/`, rewritten every 2 minutes; few hitch lines; console `[FMG-SM Profiler] saved .../part01.jfr (N MB); next -> .../part02.jfr` about 30 min after PB2 |
+| PB4 | Players join and play as usual during PB3 | No one reports lag spikes beyond normal; your PC's `console.txt` has no profiler lines |
+| PB5 | Restart from the panel | Console before the stop: `saved at shutdown: .../partNN.jfr` (or `... saved by Java's own exit hook`); after the restart a new `fmgsm_<new date>_part01.jfr`; every `.jfr` in the folder opens (`jfr summary`) |
+| PB6 | In game: **Server profiler** off; restart | `switched OFF ...` before the restart; after it no `[FMG-SM Profiler]` or `[LuaEventProfiler]` lines; the `.jfr` files and `LuaEventProfiler.txt` stay until you delete them |
+
+- Progress (2026-12-19, hosted game, mod 0.1.4): PA1–PA5 pass; PB1–PB6 open (Thunderdome, after the upload).
+  Off: 0 profiler lines, no switch file written. On: `switched ON`, the file says `on`, the profiler starts at log line 5,766
+  (before this mod's first line), reports every 30 s, then every 60 s from a restart with 1 minute saved, then 30 s again
+  one report after a live change (the running window finishes first); each report 12–25 ms spread over ~15 ticks; hitch
+  lines only during world start (8–11). Off again: `switched OFF`, reports go on until the restart, then 0 profiler lines.
+  No Lua errors from this mod; the player's console never had profiler lines.

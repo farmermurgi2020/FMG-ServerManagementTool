@@ -1,10 +1,11 @@
 # Roadmap: FMG Server Management Tool
 Stage: alpha
-Current version: 0.1.4 (Discord add-on 0.1.0)
+Current version: 0.1.4 (Discord add-on 0.1.1)
 
 ## In progress
 - [ ] RM-1 RNGesus achievement seasons: counting, board, firsts, events outbox, season window (feature) – passed batches 1, 2 and 4 on a hosted game and batch 6 live on the dedicated server (0.1.3, 2026-12-12); 0.1.4 (2026-12-19) stops the staff check's error spam on the dedicated server (3 Lua stack traces per online player every in-game minute, `Roles` is not reachable there), to check on the dedicated server; open: first real season end
 - [ ] RM-2 Discord add-on: separate Workshop add-on with a ZombieBuddy JAR that acts on the server only; reads the outbox, draws posters, posts / edits / deletes through webhooks (feature) – add-on 0.1.0 passed batches 3 to 5 (PC runner) and batch 6 live on the dedicated server from the Workshop (2026-12-12); open: Hall of Legends at the first real season end
+- [ ] RM-9 Server profiler, off by default: Lua (bundled Lua Event Profiler 2 v2.5.0 by galaxy321, server only) + Java (Java Flight Recorder in the Discord add-on, a file every 30 min and at shutdown); sandbox options Server profiler (from the next restart, through a switch file the mod writes) and Profiler report every (30 s / 1 / 2 / 5 min) (feature) – built 2026-12-19 (mod 0.1.4, add-on 0.1.1); Java recorder passed PC tests; batch 7 part A (sandbox switch and report interval, hosted game) passed 2026-12-19; open: part B on Thunderdome after the upload
 ## Planned
 - [ ] RM-4 Discord tagging: in-game link code, `!link` in the Discord chat channel read by the helper (feature)
 - [ ] RM-5 Replace PhunServer: scheduled restarts, mod-update check + restart + announcement, welcome / goodbye messages (feature)
@@ -18,6 +19,7 @@ Current version: 0.1.4 (Discord add-on 0.1.0)
 ## Mod compatibility
 | Mod | Workshop ID | Status | Notes | Work item |
 |---|---|---|---|---|
+| Lua Event Profiler / Lua Event Profiler 2 (galaxy321) | – | Check needed | meant to be: only one profiler runs; with the switch on, ours loads first ("!!!F" sorts before "!!!L") and the standalone one stands down with a console line; with the switch off ours does nothing | RM-9 |
 | FMG-RNGesus | 3842780032 | Check needed | achievements read from Aura.unlock / AuraAch.earnClaim / AuraAch.checkBoard (RNGesus 1.9.0) | RM-1 |
 | PhunServer | 3623897097 | Check needed | to be replaced; remove from the server only after RM-5 passes on the dedicated server | RM-5 |
 | Safe User Login | 3232993626 | Check needed | to be replaced | RM-6 |

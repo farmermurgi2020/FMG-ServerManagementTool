@@ -11,6 +11,7 @@ SM.FILE_STATE_A = "FMGServerManagement_state_a.json"
 SM.FILE_STATE_B = "FMGServerManagement_state_b.json"
 SM.FILE_EVENTS = "FMGServerManagement_events.json"
 SM.FILE_BOARD = "FMGServerManagement_board.json"
+SM.FILE_PROFILER = "FMGServerManagement_profiler.txt"   -- the server profiler's switch: "on" / "off" (ProfilerSwitch.lua)
 
 SM.EVENTS_KEPT = 300      -- events kept in the outbox file for the Discord helper
 SM.FLUSH_MS = 10000       -- state and outbox are written at most every 10 s (and at once on season start / end)

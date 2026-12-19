@@ -43,3 +43,21 @@ option FMGServerManagement.Theme
     translation = FMGServerManagement_Theme,
     valueTranslation = FMGServerManagement_Theme,
 }
+
+option FMGServerManagement.Profiler
+{
+    type = boolean,
+    default = false,
+    page = FMGServerManagement,
+    translation = FMGServerManagement_Profiler,
+}
+
+option FMGServerManagement.ProfilerReport
+{
+    type = enum,
+    numValues = 4,
+    default = 3,
+    page = FMGServerManagement,
+    translation = FMGServerManagement_ProfilerReport,
+    valueTranslation = FMGServerManagement_ProfilerReport,
+}
