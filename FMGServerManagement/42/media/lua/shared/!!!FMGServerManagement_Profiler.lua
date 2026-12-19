@@ -114,7 +114,11 @@ P.sourceOf = setmetatable({}, { __mode = "k" })
 local REPORT_SECONDS = 120  -- FMG: from the sandbox option "Profiler report every" (readReportSeconds); 30 in the original
 local REPORT_CHOICES = { 30, 60, 120, 300 }
 local function readReportSeconds()
-	local ok, v = pcall(function() return SandboxVars.FMGServerManagement.ProfilerReport end)
+	-- FMG: the game's settings object first; on the dedicated server SandboxVars held the defaults after a restart
+	local ok, v = pcall(function() return getSandboxOptions():getOptionByName("FMGServerManagement.ProfilerReport"):getValue() end)
+	if not ok or v == nil then
+		ok, v = pcall(function() return SandboxVars.FMGServerManagement.ProfilerReport end)
+	end
 	return REPORT_CHOICES[ok and tonumber(v) or 3] or 120
 end
 local TOP = 20

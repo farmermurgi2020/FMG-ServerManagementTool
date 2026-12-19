@@ -40,6 +40,12 @@ end
 
 Events.OnServerStarted.Add(function()
     current = readSwitch()
+    -- one line when the game's settings and its Lua copy disagree (the dedicated-server case that wrote "off" by mistake)
+    local j, l = SM.sandboxJava("Profiler"), SM.sandboxLua("Profiler")
+    if j ~= nil and l ~= nil and j ~= l then
+        print("[FMG-SM Profiler] sandbox check: game settings say " .. tostring(j) .. ", SandboxVars says " .. tostring(l)
+            .. "; using the game settings")
+    end
     sync()
 end)
 -- every in-game minute: picks up a change an admin makes in the sandbox options while the server runs

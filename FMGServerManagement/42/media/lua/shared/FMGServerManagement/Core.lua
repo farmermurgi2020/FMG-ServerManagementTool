@@ -3,7 +3,7 @@ FMGServerManagement = FMGServerManagement or {}
 local SM = FMGServerManagement
 
 SM.MODULE = "FMGServerManagement"
-SM.VERSION = "0.1.5"
+SM.VERSION = "0.1.6"
 
 -- file names in the mod's storage folder (Build 42.22: Zomboid/Lua; 42.23: Zomboid/mod_storage/fmgservermanagement,
 -- which still reads a file from Zomboid/Lua until the mod first writes it there)
@@ -31,10 +31,27 @@ function SM.log(msg)
     print("[" .. SM.MODULE .. "] " .. tostring(msg))
 end
 
--- Sandbox option with a fallback (SandboxVars.FMGServerManagement.<key>)
-function SM.sandbox(key, default)
+-- Sandbox option "FMGServerManagement.<key>", read from the game's own settings object first.
+-- On the dedicated server the Lua copy (SandboxVars) held the defaults after a restart until an admin applied the
+-- sandbox options in game (Thunderdome, 2026-12-19: Profiler false, ProfilerReport 3, while the server's sandbox file and
+-- the in-game panel said true and 1), so SandboxVars is only the fallback.
+function SM.sandboxJava(key)
+    local ok, v = pcall(function()
+        local opt = getSandboxOptions():getOptionByName(SM.MODULE .. "." .. key)
+        if opt then return opt:getValue() end
+    end)
+    if ok then return v end
+end
+
+function SM.sandboxLua(key)
     local ok, v = pcall(function() return SandboxVars.FMGServerManagement[key] end)
-    if ok and v ~= nil then return v end
+    if ok then return v end
+end
+
+function SM.sandbox(key, default)
+    local v = SM.sandboxJava(key)
+    if v == nil then v = SM.sandboxLua(key) end
+    if v ~= nil then return v end
     return default
 end
 

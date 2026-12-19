@@ -195,3 +195,11 @@ console and files over SFTP (part B). An earlier part A run with a hand-made swi
   one report after a live change (the running window finishes first); each report 12–25 ms spread over ~15 ticks; hitch
   lines only during world start (8–11). Off again: `switched OFF`, reports go on until the restart, then 0 profiler lines.
   No Lua errors from this mod; the player's console never had profiler lines.
+- Progress (2026-12-19, Thunderdome, mod 0.1.5 + add-on 0.1.1): PB1 pass; PB2 and PB3 pass except the switch; PB4–PB6 open.
+  PB1: no `getDefaultForUser` lines or stack traces from this mod after joining. Startup lines (add-on `loaded`, profiler
+  `ON`) are cut off in both logs by a vanilla `ZPOP: dropped a stale record` flood (30,000–150,000 lines in seconds).
+  PB2: both parts started (Lua spike lines, `part01.jfr` at start), but at OnServerStarted the mod wrote `off`: after a
+  restart SandboxVars held the defaults (Profiler false, report 2 min) while the sandbox file and the in-game panel said on
+  / 30 s, until an admin applied the options in game. Fix 0.1.6: read `getSandboxOptions()` first (hosted check passed).
+  PB3: `.jfr` parts saved every 30 min (8.7 MB, 9.1 MB), also while the server is paused (empty); LuaEventProfiler.txt
+  every 2 min, reports 21–46 ms. Retest with 0.1.6: the file stays `on` after a restart and reports use the saved interval.
