@@ -11,6 +11,8 @@ Project Zomboid Build 42 server mod. Conventions and workflow: the owner's `pz-b
 - Public repo: no server names, addresses, passwords, Discord IDs or webhook URLs anywhere in it.
 - Tested build: 42.22.2, locally hosted server (test batches 1 and 2, 2026-12-12, mod 0.1.1); dedicated server: see next line. Storage calls work on 42.23 too.
   Mod 0.1.3 (staff not tracked, RNGesus-style season window) and the Discord add-on 0.1.0 passed test batches 3 to 5 on a hosted game with the PC runner and batch 6 live on the Thunderdome dedicated server from the Workshop (2026-12-12, 12 of 12). Hall of Legends on the dedicated server: at the first real season end.
+  Mod 0.1.4 (2026-12-19): the staff check no longer asks `Roles` when it's missing (dedicated server: it is, and every
+  caught failure still printed a stack trace, ~4,900 in one session). A hosted game can't show this bug (`Roles` works there); check the dedicated server's log after the upload.
 - Needs multiplayer (hosted or dedicated). FMG-RNGesus is optional: without it, achievements are not tracked.
 
 ## How it fits together

@@ -3,7 +3,7 @@ FMGServerManagement = FMGServerManagement or {}
 local SM = FMGServerManagement
 
 SM.MODULE = "FMGServerManagement"
-SM.VERSION = "0.1.3"
+SM.VERSION = "0.1.4"
 
 -- file names in the mod's storage folder (Build 42.22: Zomboid/Lua; 42.23: Zomboid/mod_storage/fmgservermanagement,
 -- which still reads a file from Zomboid/Lua until the mod first writes it there)
@@ -60,17 +60,34 @@ function SM.roleName(player)
     return nil
 end
 
+-- The player role names, worked out once per start. Roles is not reachable from Lua on the dedicated server (2026-12-19:
+-- each failed lookup printed a full stack trace even inside pcall, 3 per online player every in-game minute), so it is
+-- only asked when it exists.
+local playerRoles
+local function playerRoleNames()
+    if playerRoles then return playerRoles end
+    local t = { user = true, priority = true }
+    if Roles ~= nil then
+        pcall(function()
+            for _, key in ipairs({ "getDefaultForUser", "getDefaultForNewUser", "getDefaultForPriorityUser" }) do
+                local getter = Roles[key]
+                local r = getter and getter()
+                local n = r and r:getName()
+                if type(n) == "string" then t[n] = true end
+            end
+        end)
+    end
+    playerRoles = t
+    return t
+end
+
 function SM.isStaffPlayer(player)
     if not player then return false end
     -- server managers are staff whatever their role is called (Batch 4 ST1: the hosting admin was counted)
     if SM.isManager(player) then return true end
     local name = SM.roleName(player)
     if not name then return false end
-    local players = { user = true, priority = true }
-    pcall(function() players[Roles.getDefaultForUser():getName()] = true end)
-    pcall(function() players[Roles.getDefaultForNewUser():getName()] = true end)
-    pcall(function() players[Roles.getDefaultForPriorityUser():getName()] = true end)
-    return not players[name]
+    return not playerRoleNames()[name]
 end
 
 -- Role check: the access level is the role name in 42.22 (custom roles fail an "admin" compare), so check the

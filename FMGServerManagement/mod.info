@@ -1,5 +1,5 @@
 name=FMG Server Management Tool
 id=FMGServerManagement
 description=Server tools for Build 42 multiplayer. Tracks FMG-RNGesus achievements by season (Most Aura, titles, firsts of the season) with a season window for admins; staff accounts are not tracked. The optional FMG Server Management - Discord add-on posts the board to Discord. More server tools to come.
-modversion=0.1.3
+modversion=0.1.4
 poster=poster.png
