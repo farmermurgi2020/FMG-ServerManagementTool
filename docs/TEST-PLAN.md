@@ -163,7 +163,7 @@ Pantheon edits (first edit on the dedicated server), title handoffs and firsts p
 hand-deleted Pantheon post came back; the season day rolled over at midnight. The Hall of Legends is checked at the first
 real season end.
 
-## Batch 7: error spam fix + server profiler (RM-9), mod 0.1.4 + add-on 0.1.1
+## Batch 7: error spam fix (0.1.4) + server profiler (RM-9), mod 0.1.5 + add-on 0.1.1
 Part A runs on a hosted game with the local copy (both mods mirrored to `Zomboid\mods` **and** the Workshop upload
 folders, so the game can't load an older copy). Part B runs on Thunderdome after the Workshop upload. The profiler is
 switched in the sandbox options (FMG Server Management page): **Server profiler** (on/off, from the next restart) and
@@ -189,7 +189,7 @@ console and files over SFTP (part B). An earlier part A run with a hand-made swi
 | PB5 | Restart from the panel | Console before the stop: `saved at shutdown: .../partNN.jfr` (or `... saved by Java's own exit hook`); after the restart a new `fmgsm_<new date>_part01.jfr`; every `.jfr` in the folder opens (`jfr summary`) |
 | PB6 | In game: **Server profiler** off; restart | `switched OFF ...` before the restart; after it no `[FMG-SM Profiler]` or `[LuaEventProfiler]` lines; the `.jfr` files and `LuaEventProfiler.txt` stay until you delete them |
 
-- Progress (2026-12-19, hosted game, mod 0.1.4): PA1–PA5 pass; PB1–PB6 open (Thunderdome, after the upload).
+- Progress (2026-12-19, hosted game, mod 0.1.5): PA1–PA5 pass; PB1–PB6 open (Thunderdome, after the upload).
   Off: 0 profiler lines, no switch file written. On: `switched ON`, the file says `on`, the profiler starts at log line 5,766
   (before this mod's first line), reports every 30 s, then every 60 s from a restart with 1 minute saved, then 30 s again
   one report after a live change (the running window finishes first); each report 12–25 ms spread over ~15 ticks; hitch

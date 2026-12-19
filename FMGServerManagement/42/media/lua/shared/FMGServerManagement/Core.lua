@@ -3,7 +3,7 @@ FMGServerManagement = FMGServerManagement or {}
 local SM = FMGServerManagement
 
 SM.MODULE = "FMGServerManagement"
-SM.VERSION = "0.1.4"
+SM.VERSION = "0.1.5"
 
 -- file names in the mod's storage folder (Build 42.22: Zomboid/Lua; 42.23: Zomboid/mod_storage/fmgservermanagement,
 -- which still reads a file from Zomboid/Lua until the mod first writes it there)

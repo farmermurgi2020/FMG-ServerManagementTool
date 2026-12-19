@@ -2,7 +2,7 @@
 
 A Project Zomboid **Build 42** multiplayer mod with server tools in one place.
 
-**Version 0.1.4 (alpha). Season tracking, the season window and the Discord add-on (0.1.0) passed on a locally hosted server (Build 42.22.2) and live on a dedicated server from the Workshop (2026-12-12). 0.1.4 (add-on 0.1.1) fixes error spam from the staff check on dedicated servers and adds the server profiler (off by default); both not yet checked live.**
+**Version 0.1.5 (alpha). Season tracking, the season window and the Discord add-on (0.1.0) passed on a locally hosted server (Build 42.22.2) and live on a dedicated server from the Workshop (2026-12-12). 0.1.4 fixes error spam from the staff check on dedicated servers; 0.1.5 (add-on 0.1.1) adds the server profiler (off by default, passed on a hosted game); both not yet checked live.**
 
 ## Season achievements (FMG-RNGesus)
 With [FMG-RNGesus](https://steamcommunity.com/sharedfiles/filedetails/?id=3842780032) on the server, the mod counts every
