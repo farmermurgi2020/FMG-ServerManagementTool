@@ -66,7 +66,10 @@ function parsePlan() {
         return { ...r, done: done.has(r.id), key: `${s.title} :: ${r.id}${seen[r.id] > 1 ? " #" + seen[r.id] : ""}` };
       }),
     }));
-    return { title: s.title, line: s.line, intro: s.intro.join(" "), open: tables.some((t) => t.open), tables };
+    // a section whose open tables are all done (Progress names every ID) is closed too (owner, 2026-12-20: Things in
+    // the Dark Batch 2 stayed on the board with no tests left in it)
+    return { title: s.title, line: s.line, intro: s.intro.join(" "),
+      open: tables.some((t) => t.open && t.rows.some((r) => !r.done)), tables };
   });
 }
 
