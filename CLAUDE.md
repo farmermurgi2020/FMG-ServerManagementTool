@@ -7,7 +7,8 @@ Project Zomboid Build 42 server mod. Conventions and workflow: the owner's `pz-b
   `java/src`, built by `tools/build-java.sh`, PC test runner `tools/discord-local.cmd`); `tools/workbench.js` is the
   local Workbench (`tools/workbench.cmd`, port 4321), laid out like the FMG-RNGesus one: Approvals (poster designs),
   Tests Pending (open tests from `docs/TEST-PLAN.md`, marks in git-ignored `docs/test-results.json`), Test History
-  (`docs/test-history.json`). `docs/` holds approvals, the test plan and history. Server art (`tools/workbench/local-art/`) is git-ignored: never commit it.
+  (`docs/test-history.json`). `tools/workbench/tests.js` is the shared copy from the pz-b42-modding skill
+  (`scripts/workbench/`): change it there and run its `setup.js` on every mod. `docs/` holds approvals, the test plan and history. Server art (`tools/workbench/local-art/`) is git-ignored: never commit it.
 - Public repo: no server names, addresses, passwords, Discord IDs or webhook URLs anywhere in it.
 - Tested build: 42.22.2, locally hosted server (test batches 1 and 2, 2026-12-12, mod 0.1.1); dedicated server: see next line. Storage calls work on 42.23 too.
   Mod 0.1.3 (staff not tracked, RNGesus-style season window) and the Discord add-on 0.1.0 passed test batches 3 to 5 on a hosted game with the PC runner and batch 6 live on the Thunderdome dedicated server from the Workshop (2026-12-12, 12 of 12). Hall of Legends on the dedicated server: at the first real season end.

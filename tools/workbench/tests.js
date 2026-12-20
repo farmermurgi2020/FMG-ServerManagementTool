@@ -1,4 +1,5 @@
-// FMG Server Management Workbench, Tests Pending tab (copied from the FMG-RNGesus Workbench, 2026-12-12).
+// FMG Workbench, Tests Pending tab. SHARED COPY from the pz-b42-modding skill (scripts/workbench/tests.js): edit it there, then
+// run scripts/workbench/setup.js on each mod. (Started in FMG-RNGesus as tools/testboard.js, 2026-11-25.)
 // Shows the open tests from docs/TEST-PLAN.md live and records results.
 // What counts as open: in each "## " section, the test tables (header row starting "| ID |") that come after the
 // section's last "Result"/"Results" line. A section with no such line is open in full. A "- Progress ..." line closes
@@ -70,11 +71,16 @@ function parsePlan() {
 }
 
 // IDs named in Progress lines; "VL1–VL4" (en dash or hyphen) expands to VL1, VL2, VL3, VL4.
+// Only clauses that say "pass" count (owner, 2026-12-16): "Singleplayer done; EL5 on the dedicated server" named EL5 as
+// still open, and the board took it as done, so the Electrical section showed with no tests in it.
 function progressIds(text) {
   const ids = new Set();
-  for (const m of text.matchAll(/\b([A-Z]+)(\d+)([a-z]?)(?:\s*[–-]\s*(?:[A-Z]+)?(\d+))?\b/g)) {
-    if (m[4] && !m[3]) for (let n = +m[2]; n <= +m[4]; n++) ids.add(m[1] + n);
-    else ids.add(m[1] + m[2] + m[3]);
+  for (const clause of text.split(/[.;](?:\s|$)/)) {
+    if (!/\bpass(ed)?\b/i.test(clause)) continue;
+    for (const m of clause.matchAll(/\b([A-Z]+)(\d+)([a-z]?)(?:\s*[–-]\s*(?:[A-Z]+)?(\d+))?\b/g)) {
+      if (m[4] && !m[3]) for (let n = +m[2]; n <= +m[4]; n++) ids.add(m[1] + n);
+      else ids.add(m[1] + m[2] + m[3]);
+    }
   }
   return ids;
 }
