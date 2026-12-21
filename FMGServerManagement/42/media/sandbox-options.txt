@@ -65,7 +65,7 @@ option FMGServerManagement.ProfilerReport
 option FMGServerManagement.WeightPreset
 {
     type = enum,
-    numValues = 2,
+    numValues = 3,
     default = 1,
     valueTranslation = FMGServerManagement_WeightPreset,
     page = FMGServerManagementWeights,

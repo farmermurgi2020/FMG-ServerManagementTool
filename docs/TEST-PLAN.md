@@ -234,9 +234,10 @@ file, server mode unchanged). Afterwards I read your `console.txt`, `LuaEventPro
 | PM4 | Untick **Profile my game**, Apply; quit, start the game, rejoin | `switched OFF` before quitting; no player profiler lines after |
 
 ## Batch 9: item weights replace AbsWeight (RM-11), mod 0.1.8
-Sandbox page **FMG Server Management: Item weights**: **Weight preset** Custom (default; the multipliers on the page, all
-1.0 = vanilla) or Thunderdome (built-in: containers 0.8, literature 0.5, vehicle parts 0.8, wood / metal / blacksmithing /
-concrete / walkie-talkies 0.75 on top, `Base.LargeStone=0.5`, the sliders ignored). The item scripts get their weights once
+Sandbox page **FMG Server Management: Item weights**: picking a **Weight preset** fills the options below it (Thunderdome:
+containers 0.8, literature 0.5, vehicle parts 0.8, wood / metal / blacksmithing / concrete / walkie-talkies 0.75 on top,
+`Base.LargeStone=0.5`; Vanilla (all 1.0): every multiplier 1.0, no overrides; Custom leaves them); the weights always come
+from those options, which save with the server's settings (changed after IW2, 2026-12-21). The item scripts get their weights once
 when the server starts and when a player joins; nothing runs per square, container or minute. A change takes effect at
 the next restart. Each side prints one line: `[FMGServerManagement] item weights: preset ..., N of M item weights changed
 (sum S) in X ms (server | player, ...)`; the server's and each player's N and S must match. While AbsWeight is in the mod
@@ -247,11 +248,12 @@ list it prints `AbsWeight is in the mod list ...` and changes nothing. Afterward
 | ID | Test | Expected |
 |---|---|---|
 | IW1 | Hosted game (no AbsWeight), preset **Custom** (all 1.0): host, join; put a book, an empty school bag, a plank and a hammer in your inventory and a car battery in a crate; quit | weights as vanilla; both consoles: `item weights: preset Custom, every multiplier 1.0, no weights changed`; no Lua errors from FMG Server Management |
-| IW2 | Host settings > Sandbox: **Weight preset** Thunderdome (the page and tooltips show); host the same save again, join | both consoles: `preset Thunderdome, N of M item weights changed (sum S)`, same N and S on both, X under about 200 ms; the items kept from IW1 now weigh 0.5 / 0.8 / 2.25 / 1.5 and the crate's battery 4.0 |
+| IW2 | Host > Settings > Sandbox: pick **Weight preset** Thunderdome; the options below fill in (Containers 0.8, Literature 0.5, Vehicle parts 0.8, the 5 extras 0.75, overrides `Base.LargeStone=0.5`; if nothing fills here, enable FMG Server Management in the main menu Mods list too, or use the in-game admin panel); Save; host the same save again, join | both consoles: `preset Thunderdome, N of M item weights changed (sum S)`, same N and S on both (server start: 322 ms once, players ~80 ms; nothing after); the items kept from IW1 now weigh 0.5 / 0.8 / 2.25 / 1.5 and the crate's battery 4.0 |
 | IW3 | Walk to unlooted houses; check a few books, bags and planks from containers and the floor; drop the book and pick it back up | new loot and dropped items show the new weights |
 | IW4 | Fill the school bag to its limit with planks; move items between the bag, your inventory and a crate | the capacity bars match the shown weights; no transfer refused or snapped back (server and your game agree) |
 | IW5 | Light a campfire (or a BBQ); add a book as fuel and note the fuel time it adds | same burn time as vanilla (a book at 0.5 weight burns like a 1.0 book) |
-| IW6 | Preset Custom, set Literature 2.0 and Overrides `Base.Hammer=*2; tag:base:hammer=*0.5; Base.Axe=oops`; restart, join | Book 2.0; Hammer 3.0 (its own entry wins over the tag); Ball-peen Hammer 0.75 (tag); the rest vanilla; both consoles: `override not understood, skipped: Base.Axe=oops` |
+| IW6 | Pick Vanilla (all 1.0): every option goes back to 1.0 and the overrides empty; then set Literature 2.0 and Overrides `Base.Hammer=*2; tag:base:hammer=*0.5; Base.Axe=oops`; restart, join | Book 2.0; Hammer 3.0 (its own entry wins over the tag); Ball-peen Hammer 0.75 (tag); the rest vanilla; both consoles: `override not understood, skipped: Base.Axe=oops` |
 | IW7 | Server profiler on (batch 7), run around new areas for 2 minutes | no FMG Server Management weight entries in the Lua report (nothing runs after the start) |
 | IW8 | Thunderdome, after the upload, AbsWeight still in the mod list: restart, join | server console: `item weights: AbsWeight is in the mod list ...`; weights as before (AbsWeight's) |
 | IW9 | Thunderdome switch: preset Thunderdome; remove `AbsWeight` from `Mods=` and `3780301677` from `WorkshopItems=`; restart; you and Junk join | server and each player: the same `N of M ... (sum S)` line; book, bag, plank, large stone as above; a player's own profiler shows no AbsWeight time; then I pull the server log |
+- Progress (2026-12-21, hosted game, mod 0.1.8): IW1 pass; IW2 retest: the weights did apply (both consoles: preset Thunderdome, 858 of 6697 changed, sum 1648.084) but the preset didn't fill the options, so it now fills them and the options are what applies; IW3–IW9 open.

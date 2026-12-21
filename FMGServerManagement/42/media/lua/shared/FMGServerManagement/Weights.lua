@@ -20,9 +20,12 @@ local SM = FMGServerManagement
 local W = {}
 SM.Weights = W
 
-W.PRESETS = { "Custom", "Thunderdome" }
+-- The preset only fills the options below it in the sandbox screens (client/FMGServerManagement/WeightPresetUI.lua),
+-- as vanilla's Zombies choice fills the population multiplier; the weights always come from the options themselves, so
+-- what the admin sees and saves is what applies (owner, Batch 9 IW2, 2026-12-21). Custom leaves the options as they are.
+W.PRESETS = { "Custom", "Thunderdome", "Vanilla" }
 
--- Thunderdome's AbsWeight settings (server sandbox file, 2026-12-19). Options left out are 1.0.
+-- Thunderdome's AbsWeight settings (server sandbox file, 2026-12-19). Options left out are 1.0 (Overrides empty).
 W.PRESET_VALUES = {
     Thunderdome = {
         WeightContainer = 0.8, WeightLiterature = 0.5, WeightVehiclePart = 0.8,
@@ -30,6 +33,7 @@ W.PRESET_VALUES = {
         WeightWalkieTalkie = 0.75,
         WeightOverrides = "Base.LargeStone=0.5",
     },
+    Vanilla = {},
 }
 
 W.CATEGORY_OPTIONS = { "WeightWeapon", "WeightFood", "WeightClothing", "WeightAmmo", "WeightContainer",
@@ -105,22 +109,29 @@ local function absWeightActive()
     return ok and on == true
 end
 
--- the option values in force: the preset's own values, or the sliders when the preset is Custom
+-- every weight option a preset sets, in page order (the preset UI fills these)
+function W.optionKeys()
+    local keys = {}
+    for _, key in ipairs(W.CATEGORY_OPTIONS) do table.insert(keys, key) end
+    for _, g in ipairs(W.GROUPS) do table.insert(keys, g.option) end
+    table.insert(keys, "WeightOverrides")
+    return keys
+end
+
+-- a preset's value for one option: its own value, else 1.0 (Overrides: empty)
+function W.presetValue(preset, key)
+    local v = (W.PRESET_VALUES[preset] or {})[key]
+    if v ~= nil then return v end
+    if key == "WeightOverrides" then return "" end
+    return 1.0
+end
+
+-- the option values in force (always the options themselves; the preset name is only logged)
 function W.settings()
-    local preset = W.PRESETS[tonumber(SM.sandbox("WeightPreset", 1)) or 1] or "Custom"
-    local fixed = W.PRESET_VALUES[preset]
-    local s = { preset = preset }
-    local function get(key, default)
-        if fixed then
-            local v = fixed[key]
-            if v == nil then return default end
-            return v
-        end
-        return SM.sandbox(key, default)
-    end
-    for _, key in ipairs(W.CATEGORY_OPTIONS) do s[key] = tonumber(get(key, 1.0)) or 1.0 end
-    for _, g in ipairs(W.GROUPS) do s[g.option] = tonumber(get(g.option, 1.0)) or 1.0 end
-    s.WeightOverrides = tostring(get("WeightOverrides", "") or "")
+    local s = { preset = W.PRESETS[tonumber(SM.sandbox("WeightPreset", 1)) or 1] or "Custom" }
+    for _, key in ipairs(W.CATEGORY_OPTIONS) do s[key] = tonumber(SM.sandbox(key, 1.0)) or 1.0 end
+    for _, g in ipairs(W.GROUPS) do s[g.option] = tonumber(SM.sandbox(g.option, 1.0)) or 1.0 end
+    s.WeightOverrides = tostring(SM.sandbox("WeightOverrides", "") or "")
     return s
 end
 
