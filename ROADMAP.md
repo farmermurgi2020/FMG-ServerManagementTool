@@ -13,6 +13,7 @@ Current version: 0.1.7 (Discord add-on 0.1.2)
 - [ ] RM-6 Replace Safe User Login (feature)
 - [ ] RM-7 Replace Map All Known Fix (feature)
 - [ ] RM-8 Replace ForestClean: admin clears trees, bushes and loot in a radius (feature)
+- [ ] RM-11 Replace AbsWeight: item weights set once at start on the item scripts (by category, tag or item; multipliers in sandbox options, Thunderdome's current values as the starting point: containers 0.8, literature 0.5, vehicle parts 0.8, wood / metal / blacksmithing / concrete / walkie-talkies 0.75, Base.LargeStone 0.5), on the server and every player's game; no per-square, per-container or per-minute sweeps. Why: AbsWeight cost players ~37 ms of every second and part of the server's chunk-loading freezes (player profiler, 2026-12-21). To verify: items already in saves take the new weight; works alongside FMG-RNGesus's per-item weight multiplier (feature)
 ## Ideas
 ## Done
 - [x] RM-3 Discord poster designs: The Pantheon, feed and handoff cards, Hall of Legends, Default + Thunderdome themes (feature) – designs approved 2026-12-12 (Workbench); built by the helper, RM-2
@@ -26,3 +27,4 @@ Current version: 0.1.7 (Discord add-on 0.1.2)
 | Safe User Login | 3232993626 | Check needed | to be replaced | RM-6 |
 | Map All Known Fix | 3785198639 | Check needed | to be replaced | RM-7 |
 | ForestClean | 3676774513 | Check needed | to be replaced | RM-8 |
+| AbsWeight | 3780301677 | Check needed | to be replaced; remove `AbsWeight` from `Mods=` and `3780301677` from `WorkshopItems=` only after RM-11 passes on the dedicated server (weights return to vanilla on removal) | RM-11 |
