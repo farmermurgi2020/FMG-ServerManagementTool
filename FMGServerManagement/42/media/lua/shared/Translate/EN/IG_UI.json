@@ -94,5 +94,16 @@
     "IGUI_FMGSM_On": "on",
     "IGUI_FMGSM_Off": "off",
     "IGUI_FMGSM_SandboxNote": "sandbox option",
-    "IGUI_FMGSM_RowVersion": "Mod version"
+    "IGUI_FMGSM_RowVersion": "Mod version",
+    "IGUI_FMGSM_Opt_Title": "FMG Server Management",
+    "IGUI_FMGSM_Opt_ProfilerTitle": "Player profiler (for reporting lag or slow joins)",
+    "IGUI_FMGSM_Opt_Profiler": "Profile my game",
+    "IGUI_FMGSM_Opt_ProfilerTip": "Measures what slows down your own game: which mods cost the most time, frames slower than 100 ms, and the zombies loaded around you. Turn it on when something goes wrong, play, then send the files to the server's admins. Takes effect from your next join; the Java recording (needs the Discord add-on) from your next game start, so quit to the desktop once. Everything stays on your PC. Turn it off again afterwards.",
+    "IGUI_FMGSM_Opt_ProfilerReport": "Profiler report every",
+    "IGUI_FMGSM_Opt_ProfilerReportTip": "How often the report is written to your console.txt and LuaEventProfiler_player.txt. Shorter shows short lag bursts more clearly.",
+    "IGUI_FMGSM_Opt_Report30s": "30 seconds",
+    "IGUI_FMGSM_Opt_Report1m": "1 minute",
+    "IGUI_FMGSM_Opt_Report2m": "2 minutes",
+    "IGUI_FMGSM_Opt_Report5m": "5 minutes",
+    "IGUI_FMGSM_Opt_ProfilerFiles": "Files to send: Zomboid/console.txt, Zomboid/mod_storage/fmgservermanagement/LuaEventProfiler_player.txt and the fmgsm_player files in Zomboid/FMGServerManagement/profiler."
 }

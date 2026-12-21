@@ -20,15 +20,15 @@ import jdk.jfr.Recording;
  * is saved, so a hard stop loses at most that much) and the last one at shutdown. When off: nothing is started.
  * Open the files with JDK Mission Control (or `jfr print`). Runs on the game server (Main waits for it).
  * Player mode (add-on 0.1.2, 2026-12-20): on a player's game in multiplayer the same recorder runs when the player's own
- * switch file FMGServerManagement_playerprofiler.txt says on (written by the main mod from the sandbox option "Player
- * profiler", so from the next join); its files are fmgsm_player_<date>_partNN.jfr in the player's own
+ * switch file FMGServerManagement_playerprofiler.txt says on (written by the main mod from the player's own Options > Mods
+ * tick box "Profile my game", so from the next game start); its files are fmgsm_player_<date>_partNN.jfr in the player's own
  * Zomboid/FMGServerManagement/profiler/. Nothing leaves the player's PC.
  */
 final class Profiler {
     static final String TAG = "[FMG-SM Profiler] ";
     /** written by the main mod from the sandbox option "Server profiler": "on" / "off" (empty, made by hand = on) */
     static final String FLAG = "FMGServerManagement_profiler.txt";
-    /** written on a player's game by the main mod from the sandbox option "Player profiler": "on" / "off" */
+    /** written on a player's game by the main mod from the player's Options > Mods tick box "Profile my game": "on" / "off" */
     static final String PLAYER_FLAG = "FMGServerManagement_playerprofiler.txt";
     /** minutes per file; -Dfmgsm.profiler.partSeconds=N overrides it for the PC test (LocalRun --profiler-test) */
     static final long PART_SECONDS = Long.getLong("fmgsm.profiler.partSeconds", 30 * 60);

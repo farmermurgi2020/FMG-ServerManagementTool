@@ -32,7 +32,6 @@ Discord posters.
 - **Count staff achievements**: track staff accounts like players (off by default).
 - **Server profiler** (off by default, from the next restart) and **Profiler report every** (30 s, 1, 2 or 5 min): see
   Server profiler below.
-- **Player profiler** (Off / Staff only / Everyone, from each player's next join): see Player profiler below.
 
 ## Server profiler (off by default)
 For one evening of measurements: which mods cost the server the most time, in Lua and in Java. **Off by default**; when
@@ -66,11 +65,12 @@ off nothing is wrapped, recorded or printed.
 
 ## Player profiler (off by default)
 The same two parts, on players' own games, for slowdowns the server can't see (low FPS near hordes). Off by default.
-- **Sandbox option Player profiler**: Off, Staff only (staff accounts and server managers) or Everyone. Each player's
-  game copies the setting into its own `FMGServerManagement_playerprofiler.txt` ("on" / "off", same storage folder on the
-  player's PC) every in-game minute; the profiler reads that file when the mod's Lua loads, so a change takes effect
-  **from that player's next join**. The Java part reads it when the add-on starts, which is once per game launch: it follows
-  the file as it was at the first join after the game started. Report interval: **Profiler report every**.
+- **The player's own switch**, independent of the server profiler: **Options > Mods > FMG Server Management > Profile
+  my game** (off by default) and **Profiler report every** (30 s, 1 (default), 2 or 5 min). A player who hits a problem
+  turns it on, plays, and sends the files; admins can turn on the server profiler as well to compare. Pressing Apply writes
+  `FMGServerManagement_playerprofiler.txt` ("on" / "off") in the player's storage folder; the profiler reads it when the
+  mod's Lua loads, so it takes effect **from the next join**. The Java part reads it when the add-on starts, once per game
+  launch, so for the recording the player quits to the desktop once.
 - **Lua part**: reports in the player's `console.txt` and `LuaEventProfiler_player.txt`; each report header names the
   zombies loaded around the player and where they stand. Hitch lines from 100 ms (a frame under 10 fps); mod UI
   render / update methods are timed too. Start line: `[FMG-SM Profiler] player profiler ON ...`. Multiplayer only.

@@ -1,13 +1,17 @@
--- FMG Server Management Tool: keeps this player's profiler switch file in step with the sandbox option "Player profiler"
--- (Off / Staff only / Everyone; mod 0.1.7, 2026-12-20). The profiler (shared/!!!FMGServerManagement_Profiler.lua, and the
--- Java recorder in the Discord add-on) decides when this game loads the mod's Lua, before it knows the server's sandbox
--- settings, so it reads this file instead: a change takes effect from the player's next join. The file is in the player's
--- own storage folder (42.23: Zomboid/mod_storage/fmgservermanagement) and says "on" or "off" (Lua can't delete files).
--- Staff is checked every in-game minute, never only at spawn (the role is stale then).
+-- FMG Server Management Tool: the player profiler's switch, the player's own (mod 0.1.7; owner, 2026-12-21: the server
+-- and player profilers are independent; a player who hits a problem turns it on, plays, and sends the report).
+-- Options > Mods > FMG Server Management: "Profile my game" (off by default) and "Profiler report every" (30 s / 1 / 2 /
+-- 5 min, default 1 min). The profiler (shared/!!!FMGServerManagement_Profiler.lua, and the Java recorder in the Discord
+-- add-on) decides when this game loads the mod's Lua, so it reads the file FMGServerManagement_playerprofiler.txt
+-- ("on" / "off", Lua can't delete files) in the player's storage folder (42.23: Zomboid/mod_storage/fmgservermanagement)
+-- instead: the tick box takes effect from the next join, the Java recording from the next game start. The file is written
+-- when the player presses Apply (Options:apply, client/OptionScreens/MainOptions.lua:3724) and checked at game start.
+-- Mod options pattern from FMG-RNGesus client/FMG_RNGesus/Options.lua (PZAPI.ModOptions, client/PZAPI/ModOptions.lua).
+require "PZAPI/ModOptions"
 require "FMGServerManagement/Core"
 
 local SM = FMGServerManagement
-local current   -- what the file says: "on", "off", or nil when there is no file
+local ID = "FMGServerManagement"
 
 local function readSwitch()
     local state
@@ -22,19 +26,13 @@ local function readSwitch()
     return state
 end
 
-local function wanted()
-    local mode = tonumber(SM.sandbox("PlayerProfiler", 1)) or 1   -- 1 Off, 2 Staff only, 3 Everyone
-    if mode == 3 then return "on" end
-    if mode == 2 then
-        local player = getPlayer()
-        return (player and SM.isStaffPlayer(player)) and "on" or "off"
-    end
-    return "off"
-end
+local opts
 
 local function sync()
-    if not isClient() then return end   -- multiplayer only, as the profiler itself
-    local want = wanted()
+    if not opts then return end
+    local box = opts:getOption("profiler")
+    local want = (box and box:getValue() == true) and "on" or "off"
+    local current = readSwitch()
     if current == want or (current == nil and want == "off") then return end
     local ok = pcall(function()
         local w = getFileWriter(SM.FILE_PLAYER_PROFILER, true, false)
@@ -42,17 +40,27 @@ local function sync()
         w:close()
     end)
     if ok then
-        current = want
-        print("[FMG-SM Profiler] player profiler switched " .. want:upper()
-            .. " for this game by the server's sandbox options: takes effect from your next join")
+        print("[FMG-SM Profiler] player profiler switched " .. want:upper() .. " in Options > Mods: takes effect from your"
+            .. " next join (the Java recording from your next game start)")
     else
         print("[FMG-SM Profiler] could not write " .. SM.FILE_PLAYER_PROFILER .. "; the player profiler setting applies once it can")
     end
 end
 
-Events.OnGameStart.Add(function()
-    current = readSwitch()
-    sync()
-end)
--- every in-game minute: picks up an admin's change and a role change
-Events.EveryOneMinute.Add(sync)
+if PZAPI and PZAPI.ModOptions then
+    -- labels go in as keys: the Mods page runs getText on names, tooltips and combo items itself
+    opts = PZAPI.ModOptions:create(ID, "IGUI_FMGSM_Opt_Title")
+    opts:addTitle("IGUI_FMGSM_Opt_ProfilerTitle")
+    opts:addTickBox("profiler", "IGUI_FMGSM_Opt_Profiler", false, "IGUI_FMGSM_Opt_ProfilerTip")
+    local every = opts:addComboBox("profilerReport", "IGUI_FMGSM_Opt_ProfilerReport", "IGUI_FMGSM_Opt_ProfilerReportTip")
+    every:addItem("IGUI_FMGSM_Opt_Report30s")
+    every:addItem("IGUI_FMGSM_Opt_Report1m", true)
+    every:addItem("IGUI_FMGSM_Opt_Report2m")
+    every:addItem("IGUI_FMGSM_Opt_Report5m")
+    opts:addDescription("IGUI_FMGSM_Opt_ProfilerFiles")
+    opts.apply = function(self) sync() end
+    Events.OnGameStart.Add(function()
+        pcall(function() PZAPI.ModOptions:load() end)
+        sync()
+    end)
+end

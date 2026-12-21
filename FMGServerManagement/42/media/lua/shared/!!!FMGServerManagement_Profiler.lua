@@ -22,7 +22,8 @@
 -- FMG changes (2026-12-20, mod 0.1.7): player mode, for FPS drops on players' own games.
 --   * On a player's game in multiplayer it runs when the player's own switch file FMGServerManagement_playerprofiler.txt
 --     (in the player's storage folder) says "on". client/FMGServerManagement/PlayerProfilerSwitch.lua writes that file
---     from the sandbox option "Player profiler" (Off / Staff only / Everyone), so it takes effect from the next join.
+--     from the player's own Options > Mods tick box "Profile my game" (off by default; independent of the server profiler,
+--     owner 2026-12-21), so it takes effect from the next join. Report interval: the player's own "Profiler report every".
 --   * Player mode: the session starts at OnGameStart and mod UI classes are wrapped (as in galaxy321's original), hitch
 --     lines start at 100 ms (the original value: a frame under 10 fps), each report header names the zombies loaded
 --     around the player and where they stand, and the report file is LuaEventProfiler_player.txt (a hosted game's
@@ -122,7 +123,20 @@ P.sourceOf = setmetatable({}, { __mode = "k" })
 
 local REPORT_SECONDS = 120  -- FMG: from the sandbox option "Profiler report every" (readReportSeconds); 30 in the original
 local REPORT_CHOICES = { 30, 60, 120, 300 }
+local playerOptionsLoaded = false
 local function readReportSeconds()
+	if PLAYER_MODE then
+		-- FMG: the player's own choice, Options > Mods > Profiler report every (client/PlayerProfilerSwitch.lua); 1 minute
+		-- by default. The saved value is loaded here once, because this runs before that file's OnGameStart load.
+		local ok, v = pcall(function()
+			if not playerOptionsLoaded then
+				playerOptionsLoaded = true
+				PZAPI.ModOptions:load()
+			end
+			return PZAPI.ModOptions:getOptions("FMGServerManagement"):getOption("profilerReport"):getValue()
+		end)
+		return REPORT_CHOICES[ok and tonumber(v) or 2] or 60
+	end
 	-- FMG: the game's settings object first; on the dedicated server SandboxVars held the defaults after a restart
 	local ok, v = pcall(function() return getSandboxOptions():getOptionByName("FMGServerManagement.ProfilerReport"):getValue() end)
 	if not ok or v == nil then
@@ -808,8 +822,8 @@ end
 wrapAllEvents()
 if PLAYER_MODE then
 	print("[FMG-SM Profiler] player profiler ON (Lua Event Profiler 2 v2.5.0 by galaxy321): reports to this game's"
-		.. " console.txt and LuaEventProfiler_player.txt in the storage folder at the interval set in the sandbox options;"
-		.. " the server's admins switch it there (Player profiler), from each player's next join")
+		.. " console.txt and LuaEventProfiler_player.txt in the storage folder at the interval set in Options > Mods;"
+		.. " switch it off there (Profile my game), from your next join")
 else
 	print("[FMG-SM Profiler] Lua profiler ON (Lua Event Profiler 2 v2.5.0 by galaxy321): reports to the console and"
 		.. " LuaEventProfiler.txt in the storage folder at the interval set in the sandbox options; switch it off there"

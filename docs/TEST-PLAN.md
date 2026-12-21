@@ -210,26 +210,25 @@ console and files over SFTP (part B). An earlier part A run with a hand-made swi
   Players reported ~10 FPS near hordes in Louisville while the server held 9–10 ticks/s: see RM-10 / batch 8.
 
 ## Batch 8: player profiler (RM-10), mod 0.1.7 + add-on 0.1.2
-The profiler from batch 7, on players' own games. One sandbox option (FMG Server Management page): **Player profiler**:
-Off (default), Staff only, Everyone. Each player's game writes `FMGServerManagement_playerprofiler.txt` ("on" / "off") in
-its own storage folder (`Zomboid\mod_storage\fmgservermanagement\`) every in-game minute; the profiler reads it when the
-mod's Lua loads, so a change works **from the next join**. The Java part (add-on) reads it once per game launch, so for the
-Java recording **quit the game to the desktop** before rejoining. 2026-12-20: the owner uploads straight away and tests part B on
-Thunderdome (part A optional). New in the same build: each profiler prints a one-time `[LuaEventProfiler] loading report:
-N s ...` at the start of its session (server start, or a player's join): check it in PM2. Part A runs on a hosted game (your own game is a player's
-game there, and ZombieBuddy runs the add-on's JAR in it), with both mods mirrored to `Zomboid\mods` and the Workshop upload
-folders. Part B runs on Thunderdome after the upload. Java player mode passed the PC test (2026-12-20: on, off, no file,
-server mode unchanged). Afterwards I read your `console.txt`, `coop-console.txt`, `LuaEventProfiler_player.txt` and the
-`fmgsm_player_*.jfr` files in `Zomboid\FMGServerManagement\profiler\`.
+The profiler from batch 7 on a player's own game, switched by the player: **Options > Mods > FMG Server Management >
+Profile my game** (off by default) and **Profiler report every** (30 s, 1 (default), 2 or 5 min). It is independent of the
+server profiler (owner, 2026-12-21). Pressing Apply writes `FMGServerManagement_playerprofiler.txt` ("on" / "off") in the
+player's storage folder (`Zomboid\mod_storage\fmgservermanagement\`); the profiler reads it when the mod's Lua loads, so
+it works **from the next join**. The Java part (add-on) reads it once per game launch, so for the Java recording **quit the
+game to the desktop** before rejoining. Each profiler also prints a one-time `[LuaEventProfiler] loading report: N s ...`
+when its session starts (server start, or a player's join). 2026-12-20: the owner uploads straight away and tests part B
+on Thunderdome with Junk; part A (hosted game) is optional. Java player mode passed the PC test (2026-12-20: on, off, no
+file, server mode unchanged). Afterwards I read your `console.txt`, `LuaEventProfiler_player.txt` and the
+`fmgsm_player_*.jfr` files in `Zomboid\FMGServerManagement\profiler\`, and pull the server's logs.
 
 | ID | Test | Expected |
 |---|---|---|
-| PL1 | Host a game (Player profiler Off, Server profiler off), join, stay 2 minutes | `console.txt`: no `player profiler` lines; no `FMGServerManagement_playerprofiler.txt` in the storage folder; no Lua errors from FMG Server Management |
-| PL2 | Still in: admin > Sandbox Options > FMG Server Management: **Player profiler** Staff only, **Profiler report every** 1 minute; apply; wait 1 in-game minute | `console.txt`: `[FMG-SM Profiler] player profiler switched ON for this game ... from your next join`; the file says `on` |
-| PL3 | Quit to the desktop, start the game, host again, join, stay 4 minutes | `console.txt`: `[FMG-SM Profiler] player profiler ON ...`, `[LuaEventProfiler] active (2.5), report every 60 s`, a report each minute whose first line ends `N zombies loaded, at x,y,z`; `[FMG-SM Profiler] Java recording ON (this player's game) -> ...fmgsm_player_...jfr`; `LuaEventProfiler_player.txt` rewritten each minute; `coop-console.txt` has no `[LuaEventProfiler]` lines |
-| PL4 | Still in: spawn a big horde near you (admin / debug zombie spawn, 100 or more) and stand by it 2 minutes | the next report's zombie count goes up; `hitch` lines (100 ms or more) if your FPS drops; game runs normally; no Lua errors |
-| PL5 | **Player profiler** Off; apply; wait 1 in-game minute; quit to the desktop, start the game, host and join once more, stay 1 minute | before quitting: `player profiler switched OFF ...`; next session: no `player profiler ON`, `[LuaEventProfiler]` or `Java recording ON` lines; the `.jfr` files from PL3 open (I check them) |
-| PM1 | After the upload: restart Thunderdome, join | ZombieBuddy asks you once to approve the add-on's new JAR; no Lua errors from FMG Server Management; no profiler lines in the server console (both options off) |
-| PM2 | In game: **Player profiler** Staff only; wait 1 in-game minute; quit to the desktop, start the game, rejoin | your `console.txt`: `player profiler ON` and `Java recording ON (this player's game)`; a player without a staff role gets neither (ask one, or check with a player account) |
-| PM3 | Go to a Louisville horde, play 10 minutes, note the times FPS drops | reports with the zombie counts and positions around those times; hitch lines at the drops; then I read your files and the recordings |
-| PM4 | **Player profiler** Off; wait 1 in-game minute; quit, start the game, rejoin | `switched OFF` before quitting; no player profiler lines after |
+| PL1 | Hosted game (optional): host, join, stay 2 minutes with Profile my game off | `console.txt`: no `player profiler` lines; no `FMGServerManagement_playerprofiler.txt` in the storage folder; no Lua errors from FMG Server Management |
+| PL2 | Still in: Esc > Options > Mods > FMG Server Management: tick **Profile my game**, **Profiler report every** 1 minute; Apply | the page shows the section with both options and their tooltips; `console.txt`: `[FMG-SM Profiler] player profiler switched ON in Options > Mods ...`; the file says `on` |
+| PL3 | Quit to the desktop, start the game, host again, join, stay 4 minutes | `console.txt`: `[FMG-SM Profiler] player profiler ON ...`, a `loading report: N s ...` block, `[LuaEventProfiler] active (2.5), report every 60 s`, a report each minute whose first line ends `N zombies loaded, at x,y,z`; `Java recording ON (this player's game) -> ...fmgsm_player_...jfr`; `LuaEventProfiler_player.txt` rewritten each minute; `coop-console.txt` has no `[LuaEventProfiler]` lines |
+| PL4 | Still in: spawn a big horde near you (100 or more) and stand by it 2 minutes | the next report's zombie count goes up; `hitch` lines (100 ms or more) if your FPS drops; no Lua errors |
+| PL5 | Untick **Profile my game**; Apply; quit to the desktop, start the game, host and join once more, stay 1 minute | before quitting: `player profiler switched OFF ...`; next session: no `player profiler ON`, `[LuaEventProfiler]` or `Java recording ON` lines; the `.jfr` files from PL3 open (I check them) |
+| PM1 | After the upload: restart Thunderdome, join | ZombieBuddy asks you once to approve the add-on's new JAR; Options > Mods shows the FMG Server Management section; no Lua errors from FMG Server Management; no profiler lines in the server console (server profiler off) |
+| PM2 | You and Junk: tick **Profile my game**, Apply; quit to the desktop, start the game, rejoin | each `console.txt`: `player profiler ON`, a `loading report` block (how long the join took in Lua, per mod) and `Java recording ON (this player's game)`; a player who didn't tick it gets neither |
+| PM3 | Go to a Louisville horde / downtown, play 10 minutes, note the times FPS drops | reports with the zombie counts and positions around those times; hitch lines at the drops; then I read your files and the recordings |
+| PM4 | Untick **Profile my game**, Apply; quit, start the game, rejoin | `switched OFF` before quitting; no player profiler lines after |

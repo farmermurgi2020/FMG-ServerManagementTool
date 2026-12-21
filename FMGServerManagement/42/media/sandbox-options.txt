@@ -61,13 +61,3 @@ option FMGServerManagement.ProfilerReport
     translation = FMGServerManagement_ProfilerReport,
     valueTranslation = FMGServerManagement_ProfilerReport,
 }
-
-option FMGServerManagement.PlayerProfiler
-{
-    type = enum,
-    numValues = 3,
-    default = 1,
-    page = FMGServerManagement,
-    translation = FMGServerManagement_PlayerProfiler,
-    valueTranslation = FMGServerManagement_PlayerProfiler,
-}
