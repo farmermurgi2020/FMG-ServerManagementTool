@@ -61,3 +61,181 @@ option FMGServerManagement.ProfilerReport
     translation = FMGServerManagement_ProfilerReport,
     valueTranslation = FMGServerManagement_ProfilerReport,
 }
+
+option FMGServerManagement.WeightPreset
+{
+    type = enum,
+    numValues = 2,
+    default = 1,
+    valueTranslation = FMGServerManagement_WeightPreset,
+    page = FMGServerManagementWeights,
+    translation = FMGServerManagement_WeightPreset,
+}
+
+option FMGServerManagement.WeightWeapon
+{
+    type = double,
+    min = 0.0,
+    max = 10.0,
+    default = 1.0,
+    page = FMGServerManagementWeights,
+    translation = FMGServerManagement_WeightWeapon,
+}
+
+option FMGServerManagement.WeightFood
+{
+    type = double,
+    min = 0.0,
+    max = 10.0,
+    default = 1.0,
+    page = FMGServerManagementWeights,
+    translation = FMGServerManagement_WeightFood,
+}
+
+option FMGServerManagement.WeightClothing
+{
+    type = double,
+    min = 0.0,
+    max = 10.0,
+    default = 1.0,
+    page = FMGServerManagementWeights,
+    translation = FMGServerManagement_WeightClothing,
+}
+
+option FMGServerManagement.WeightAmmo
+{
+    type = double,
+    min = 0.0,
+    max = 10.0,
+    default = 1.0,
+    page = FMGServerManagementWeights,
+    translation = FMGServerManagement_WeightAmmo,
+}
+
+option FMGServerManagement.WeightContainer
+{
+    type = double,
+    min = 0.0,
+    max = 10.0,
+    default = 1.0,
+    page = FMGServerManagementWeights,
+    translation = FMGServerManagement_WeightContainer,
+}
+
+option FMGServerManagement.WeightLiterature
+{
+    type = double,
+    min = 0.0,
+    max = 10.0,
+    default = 1.0,
+    page = FMGServerManagementWeights,
+    translation = FMGServerManagement_WeightLiterature,
+}
+
+option FMGServerManagement.WeightMaterial
+{
+    type = double,
+    min = 0.0,
+    max = 10.0,
+    default = 1.0,
+    page = FMGServerManagementWeights,
+    translation = FMGServerManagement_WeightMaterial,
+}
+
+option FMGServerManagement.WeightMedical
+{
+    type = double,
+    min = 0.0,
+    max = 10.0,
+    default = 1.0,
+    page = FMGServerManagementWeights,
+    translation = FMGServerManagement_WeightMedical,
+}
+
+option FMGServerManagement.WeightTool
+{
+    type = double,
+    min = 0.0,
+    max = 10.0,
+    default = 1.0,
+    page = FMGServerManagementWeights,
+    translation = FMGServerManagement_WeightTool,
+}
+
+option FMGServerManagement.WeightVehiclePart
+{
+    type = double,
+    min = 0.0,
+    max = 10.0,
+    default = 1.0,
+    page = FMGServerManagementWeights,
+    translation = FMGServerManagement_WeightVehiclePart,
+}
+
+option FMGServerManagement.WeightOther
+{
+    type = double,
+    min = 0.0,
+    max = 10.0,
+    default = 1.0,
+    page = FMGServerManagementWeights,
+    translation = FMGServerManagement_WeightOther,
+}
+
+option FMGServerManagement.WeightWood
+{
+    type = double,
+    min = 0.0,
+    max = 10.0,
+    default = 1.0,
+    page = FMGServerManagementWeights,
+    translation = FMGServerManagement_WeightWood,
+}
+
+option FMGServerManagement.WeightMetal
+{
+    type = double,
+    min = 0.0,
+    max = 10.0,
+    default = 1.0,
+    page = FMGServerManagementWeights,
+    translation = FMGServerManagement_WeightMetal,
+}
+
+option FMGServerManagement.WeightBlacksmithing
+{
+    type = double,
+    min = 0.0,
+    max = 10.0,
+    default = 1.0,
+    page = FMGServerManagementWeights,
+    translation = FMGServerManagement_WeightBlacksmithing,
+}
+
+option FMGServerManagement.WeightConcretePlaster
+{
+    type = double,
+    min = 0.0,
+    max = 10.0,
+    default = 1.0,
+    page = FMGServerManagementWeights,
+    translation = FMGServerManagement_WeightConcretePlaster,
+}
+
+option FMGServerManagement.WeightWalkieTalkie
+{
+    type = double,
+    min = 0.0,
+    max = 10.0,
+    default = 1.0,
+    page = FMGServerManagementWeights,
+    translation = FMGServerManagement_WeightWalkieTalkie,
+}
+
+option FMGServerManagement.WeightOverrides
+{
+    type = string,
+    default = ,
+    page = FMGServerManagementWeights,
+    translation = FMGServerManagement_WeightOverrides,
+}
