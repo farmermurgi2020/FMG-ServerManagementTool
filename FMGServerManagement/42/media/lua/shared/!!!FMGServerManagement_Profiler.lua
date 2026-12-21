@@ -19,12 +19,21 @@
 --   * Hitch lines start at 250 ms instead of 100 (the server runs 10 ticks a second; see HITCH_MS).
 --   * This file's own hooks are reported as "FMG-SM Profiler", not as FMGServerManagement.
 --   * The file name starts with "!!!" so it loads before other mods' files and sees every Events.X.Add.
+-- FMG changes (2026-12-20, mod 0.1.7): player mode, for FPS drops on players' own games.
+--   * On a player's game in multiplayer it runs when the player's own switch file FMGServerManagement_playerprofiler.txt
+--     (in the player's storage folder) says "on". client/FMGServerManagement/PlayerProfilerSwitch.lua writes that file
+--     from the sandbox option "Player profiler" (Off / Staff only / Everyone), so it takes effect from the next join.
+--   * Player mode: the session starts at OnGameStart and mod UI classes are wrapped (as in galaxy321's original), hitch
+--     lines start at 100 ms (the original value: a frame under 10 fps), each report header names the zombies loaded
+--     around the player and where they stand, and the report file is LuaEventProfiler_player.txt (a hosted game's
+--     server writes LuaEventProfiler.txt in the same folder). Singleplayer never runs it.
 --
-if not isServer() then return end
+local PLAYER_MODE
+if isServer() then PLAYER_MODE = false elseif isClient() then PLAYER_MODE = true else return end
 do
 	local on = false
 	pcall(function()
-		local r = getFileReader("FMGServerManagement_profiler.txt", false)
+		local r = getFileReader(PLAYER_MODE and "FMGServerManagement_playerprofiler.txt" or "FMGServerManagement_profiler.txt", false)
 		if r then
 			local line = r:readLine()
 			r:close()
@@ -125,9 +134,11 @@ local TOP = 20
 local CAT_MODS = 3          -- mods named per category and per event
 local SESSION_EVENTS = 25   -- events listed in the file's whole-session "by event" list
 local SPIKE_MS = 8          -- log any single handler call at least this long
-local HITCH_MS = 250        -- log any gap between ticks at least this long
+local HITCH_MS = PLAYER_MODE and 100 or 250  -- log any gap between ticks at least this long
 -- (FMG: 100 in the original, made for a 60 fps game. The game server runs 10 ticks a second, so every normal 100 ms tick
--- counted: 2,903 hitch lines in 11 minutes in test PA2, 85% of them at 100-110 ms. 250 = a missed tick and a half.)
+-- counted: 2,903 hitch lines in 11 minutes in test PA2, 85% of them at 100-110 ms. 250 = a missed tick and a half.
+-- A player's game keeps 100: a frame under 10 fps, the drop players reported near hordes, 2026-12-20.)
+local REPORT_FILE = PLAYER_MODE and "LuaEventProfiler_player.txt" or "LuaEventProfiler.txt"
 
 local ENABLE_SAMPLING = true
 local SAMPLE_EVERY = 8      -- time one call in this many for a cheap handler
@@ -612,7 +623,7 @@ local function buildReport(g, seconds, header, yield)
 		out[#out + 1] = "[LuaEventProfiler] " .. fmt(stop[i], sessionSeconds)
 		if i % LINES_PER_STEP == 0 then yield() end
 	end
-	local w = getFileWriter("LuaEventProfiler.txt", true, false)
+	local w = getFileWriter(REPORT_FILE, true, false)
 	local ok, err = true, nil
 	local i = 1
 	while ok and i <= #out do
@@ -624,7 +635,7 @@ local function buildReport(g, seconds, header, yield)
 		yield()
 	end
 	pcall(function() w:close() end)
-	if not ok then print("[LuaEventProfiler] could not write LuaEventProfiler.txt: " .. tostring(err)) end
+	if not ok then print("[LuaEventProfiler] could not write " .. REPORT_FILE .. ": " .. tostring(err)) end
 end
 
 local function header(seconds, label, ticks)
@@ -636,6 +647,13 @@ local function header(seconds, label, ticks)
 	local fpsText = tostring(okFps and fps or "?")
 	if ticks and seconds > 0 then
 		fpsText = string.format("%.0f over the window, %s at the end", ticks / seconds, fpsText)
+	end
+	if PLAYER_MODE and player then
+		-- FMG: what the player's game was handling at the window's end, to line fps up with hordes
+		pcall(function()
+			extra = extra .. string.format(", %d zombies loaded, at %d,%d,%d", getCell():getZombieList():size(),
+				math.floor(player:getX()), math.floor(player:getY()), math.floor(player:getZ()))
+		end)
 	end
 	local s = string.format("[LuaEventProfiler] last %.0f s (%s, fps %s%s)", seconds,
 		player and (driving and "in a vehicle" or "on foot") or "server", fpsText, extra)
@@ -788,17 +806,35 @@ function P.report()
 end
 
 wrapAllEvents()
-print("[FMG-SM Profiler] Lua profiler ON (Lua Event Profiler 2 v2.5.0 by galaxy321): reports to the console and"
-	.. " LuaEventProfiler.txt in the storage folder at the interval set in the sandbox options; switch it off there"
-	.. " (Server profiler) and restart")
+if PLAYER_MODE then
+	print("[FMG-SM Profiler] player profiler ON (Lua Event Profiler 2 v2.5.0 by galaxy321): reports to this game's"
+		.. " console.txt and LuaEventProfiler_player.txt in the storage folder at the interval set in the sandbox options;"
+		.. " the server's admins switch it there (Player profiler), from each player's next join")
+else
+	print("[FMG-SM Profiler] Lua profiler ON (Lua Event Profiler 2 v2.5.0 by galaxy321): reports to the console and"
+		.. " LuaEventProfiler.txt in the storage folder at the interval set in the sandbox options; switch it off there"
+		.. " (Server profiler) and restart")
+end
 print("[LuaEventProfiler] wrapping Events.*.Add (version " .. P.version .. ")")
 
 -- Our own hooks go through the wrapped Add too; they are tagged as FMG-SM Profiler and cost
 -- next to nothing, so they are left in the list as a baseline.
 Events.OnGameBoot.Add(wrapAllEvents)
--- FMG: the session starts when the server has started (OnGameStart never fires on a server); no UI classes there.
-Events.OnServerStarted.Add(function()
+-- FMG: on the server the session starts when the server has started (OnGameStart never fires there), with no UI classes;
+-- on a player's game at OnGameStart, with mod UI classes, as in the original.
+local startEvent = PLAYER_MODE and Events.OnGameStart or Events.OnServerStarted
+startEvent.Add(function()
+	-- FMG (0.1.7): the loading report. What each mod's Lua cost from this file's load to here (a player's join, or the
+	-- server's start), printed once as totals before the session starts clean. Slow joins (10 minutes, 2026-12-20).
+	pcall(function()
+		local loadSeconds = (now() - sessionStart) / 1000
+		local lines = P.takeWindow(1)   -- 1 s window: its "ms/s" figures are the loading totals in ms
+		print(string.format("[LuaEventProfiler] loading report: %.0f s from the mod's Lua load to %s; Lua totals below"
+			.. " (ms = whole loading time, not per second)", loadSeconds, PLAYER_MODE and "game start" or "server start"))
+		for i = 1, #lines do print((string.gsub(lines[i], " ms/s", " ms  "))) end
+	end)
 	wrapAllEvents()
+	if PLAYER_MODE then pcall(wrapUIClasses) end
 	pcall(wrapVehicleFunctions)
 	-- Start the session clean: drop what loading the save cost.
 	for i = 1, #records do

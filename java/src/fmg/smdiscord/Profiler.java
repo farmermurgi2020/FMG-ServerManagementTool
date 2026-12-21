@@ -18,12 +18,18 @@ import jdk.jfr.Recording;
  * effect at the next restart. When on, Java Flight Recorder records the whole game server with the JDK's
  * "profile" settings, into <Zomboid>/FMGServerManagement/profiler/: a new .jfr file every PART_MINUTES (the finished one
  * is saved, so a hard stop loses at most that much) and the last one at shutdown. When off: nothing is started.
- * Open the files with JDK Mission Control (or `jfr print`). Runs only on the game server (Main waits for it).
+ * Open the files with JDK Mission Control (or `jfr print`). Runs on the game server (Main waits for it).
+ * Player mode (add-on 0.1.2, 2026-12-20): on a player's game in multiplayer the same recorder runs when the player's own
+ * switch file FMGServerManagement_playerprofiler.txt says on (written by the main mod from the sandbox option "Player
+ * profiler", so from the next join); its files are fmgsm_player_<date>_partNN.jfr in the player's own
+ * Zomboid/FMGServerManagement/profiler/. Nothing leaves the player's PC.
  */
 final class Profiler {
     static final String TAG = "[FMG-SM Profiler] ";
     /** written by the main mod from the sandbox option "Server profiler": "on" / "off" (empty, made by hand = on) */
     static final String FLAG = "FMGServerManagement_profiler.txt";
+    /** written on a player's game by the main mod from the sandbox option "Player profiler": "on" / "off" */
+    static final String PLAYER_FLAG = "FMGServerManagement_playerprofiler.txt";
     /** minutes per file; -Dfmgsm.profiler.partSeconds=N overrides it for the PC test (LocalRun --profiler-test) */
     static final long PART_SECONDS = Long.getLong("fmgsm.profiler.partSeconds", 30 * 60);
     /** the recording stops (files kept) once the folder holds this much, so a forgotten switch can't fill the disk */
@@ -32,6 +38,7 @@ final class Profiler {
     static final long MAX_PART_BYTES = 512L << 20;
 
     private static Path dir;
+    private static String prefix = "fmgsm";
     private static String stamp;
     private static int part;
     private static Recording current;
@@ -42,9 +49,9 @@ final class Profiler {
 
     /** the switch file when it says on: the 42.23 storage folder first, then 42.22's Zomboid/Lua (the game reads them in
      *  that order, so the first one found decides) */
-    static Path switchFile(Path cache) {
+    static Path switchFile(Path cache, String flagName) {
         for (Path d : List.of(cache.resolve("mod_storage").resolve("fmgservermanagement"), cache.resolve("Lua"))) {
-            Path f = d.resolve(FLAG);
+            Path f = d.resolve(flagName);
             if (!Files.isRegularFile(f)) continue;
             try {
                 String first = Files.readAllLines(f).stream().findFirst().orElse("").trim().toLowerCase();
@@ -57,16 +64,23 @@ final class Profiler {
         return null;
     }
 
-    /** starts the recording when the switch file exists; does nothing (and prints nothing) when it doesn't */
-    static synchronized boolean startIfOn(Path cache) {
-        Path flag = switchFile(cache);
+    /** the game server's recording (FLAG) */
+    static boolean startIfOn(Path cache) { return startIfOn(cache, false); }
+
+    /** starts the recording when the switch file says on; does nothing (and prints nothing) when it doesn't.
+     *  player = a player's game: PLAYER_FLAG and fmgsm_player_ files. One recording per game at most. */
+    static synchronized boolean startIfOn(Path cache, boolean player) {
+        if (current != null) return false;
+        Path flag = switchFile(cache, player ? PLAYER_FLAG : FLAG);
         if (flag == null) return false;
         try {
             dir = cache.resolve("FMGServerManagement").resolve("profiler");
             Files.createDirectories(dir);
+            prefix = player ? "fmgsm_player" : "fmgsm";
             stamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd_HH-mm-ss"));
             current = newPart();
-            log("Java recording ON -> " + currentFile + " (Java Flight Recorder, \"profile\" settings; a new file every "
+            log("Java recording ON" + (player ? " (this player's game)" : "") + " -> " + currentFile
+                + " (Java Flight Recorder, \"profile\" settings; a new file every "
                 + describe(PART_SECONDS) + " and at shutdown; switch: " + flag + ")");
             timer = Executors.newSingleThreadScheduledExecutor(r -> {
                 Thread t = new Thread(r, "FMG-SM Profiler");
@@ -91,7 +105,7 @@ final class Profiler {
 
     private static Recording newPart() throws Exception {
         part++;
-        Path f = dir.resolve(String.format("fmgsm_%s_part%02d.jfr", stamp, part));
+        Path f = dir.resolve(String.format("%s_%s_part%02d.jfr", prefix, stamp, part));
         Recording r = new Recording(Configuration.getConfiguration("profile"));
         try {
             r.setName("FMG-SM Profiler part " + part);

@@ -2,7 +2,7 @@
 
 A Project Zomboid **Build 42** multiplayer mod with server tools in one place.
 
-**Version 0.1.6 (alpha). Season tracking, the season window and the Discord add-on (0.1.0) passed on a locally hosted server (Build 42.22.2) and live on a dedicated server from the Workshop (2026-12-12). 0.1.4 fixes error spam from the staff check on dedicated servers; 0.1.5 (add-on 0.1.1) adds the server profiler (off by default, passed on a hosted game; the 0.1.4 fix passed live); 0.1.6 reads the sandbox options from the game's settings object, because on a dedicated server the Lua copy held the defaults after a restart.**
+**Version 0.1.7 (alpha). Season tracking, the season window and the Discord add-on (0.1.0) passed on a locally hosted server (Build 42.22.2) and live on a dedicated server from the Workshop (2026-12-12). 0.1.4 fixes error spam from the staff check on dedicated servers; 0.1.5 (add-on 0.1.1) adds the server profiler (off by default, passed on a hosted game; the 0.1.4 fix passed live); 0.1.6 reads the sandbox options from the game's settings object, because on a dedicated server the Lua copy held the defaults after a restart. 0.1.7 (add-on 0.1.2) adds the player profiler (off by default) for FPS drops and slow joins on players' own games, and a loading report; its Java part passed PC tests, the in-game test runs on the dedicated server.**
 
 ## Season achievements (FMG-RNGesus)
 With [FMG-RNGesus](https://steamcommunity.com/sharedfiles/filedetails/?id=3842780032) on the server, the mod counts every
@@ -32,6 +32,7 @@ Discord posters.
 - **Count staff achievements**: track staff accounts like players (off by default).
 - **Server profiler** (off by default, from the next restart) and **Profiler report every** (30 s, 1, 2 or 5 min): see
   Server profiler below.
+- **Player profiler** (Off / Staff only / Everyone, from each player's next join): see Player profiler below.
 
 ## Server profiler (off by default)
 For one evening of measurements: which mods cost the server the most time, in Lua and in Java. **Off by default**; when
@@ -49,24 +50,42 @@ off nothing is wrapped, recorded or printed.
   rewrites `LuaEventProfiler.txt` in the storage folder (with whole-session totals). Hitch lines (a tick gap of 250 ms or
   more; the server normally runs 10 ticks a second) and spike lines (one handler call of 8 ms or more) are printed as
   they happen. Start line:
-  `[FMG-SM Profiler] Lua profiler ON ...`. Server only; players' games never run it.
+  `[FMG-SM Profiler] Lua profiler ON ...`. Players' games run it only in player mode (below). At the start of a session
+  it prints a one-time **loading report** (`[LuaEventProfiler] loading report: N s ...`): each mod's Lua total while the
+  server started (or, in player mode, while the player joined).
 - **Java part** (in the Discord add-on, needs ZombieBuddy): Java Flight Recorder with the JDK's `profile` settings,
   a new `.jfr` file every 30 minutes and at shutdown in `Zomboid/FMGServerManagement/profiler/` (a hard stop loses at
   most 30 minutes). Start line: `[FMG-SM Profiler] Java recording ON -> <file>`. A file holds at most 512 MB (JFR drops
   its oldest data first), and the recording stops for good before that folder would pass 4 GB. Open the files with JDK Mission Control (or `jfr summary` / `jfr print`). Java mods don't run in a
-  locally hosted game's server, so this part works on dedicated servers only.
+  locally hosted game's server, so this part works on dedicated servers only (the host's own game runs the player part).
 - **Credit**: the Lua part is [Lua Event Profiler 2](https://github.com/galaxy321/pz-optimization-mods) v2.5.0 by
-  **galaxy321** (public domain, The Unlicense), bundled with thanks. Changes: server only, the sandbox switch and report interval,
-  session start at OnServerStarted, no UI wrapping, a guarded fps lookup, hitch lines from 250 ms, its own hooks reported
-  as "FMG-SM Profiler" (listed in the file's header).
+  **galaxy321** (public domain, The Unlicense), bundled with thanks. Changes: server and player modes with the sandbox switches and report interval,
+  session start at OnServerStarted (server, no UI wrapping) or OnGameStart (player), a guarded fps lookup, hitch lines from
+  250 ms on the server, zombies and position in player reports, a loading report, its own hooks reported as
+  "FMG-SM Profiler" (listed in the file's header).
+
+## Player profiler (off by default)
+The same two parts, on players' own games, for slowdowns the server can't see (low FPS near hordes). Off by default.
+- **Sandbox option Player profiler**: Off, Staff only (staff accounts and server managers) or Everyone. Each player's
+  game copies the setting into its own `FMGServerManagement_playerprofiler.txt` ("on" / "off", same storage folder on the
+  player's PC) every in-game minute; the profiler reads that file when the mod's Lua loads, so a change takes effect
+  **from that player's next join**. The Java part reads it when the add-on starts, which is once per game launch: it follows
+  the file as it was at the first join after the game started. Report interval: **Profiler report every**.
+- **Lua part**: reports in the player's `console.txt` and `LuaEventProfiler_player.txt`; each report header names the
+  zombies loaded around the player and where they stand. Hitch lines from 100 ms (a frame under 10 fps); mod UI
+  render / update methods are timed too. Start line: `[FMG-SM Profiler] player profiler ON ...`. Multiplayer only.
+- **Java part** (Discord add-on 0.1.2): `fmgsm_player_<date>_partNN.jfr` in the player's
+  `Zomboid/FMGServerManagement/profiler/`, the same rotation and 4 GB stop as the server's. Start line:
+  `[FMG-SM Profiler] Java recording ON (this player's game) -> <file>`.
+- Everything stays on the player's PC: nothing is sent to the server or anywhere else. Players send you the files.
 
 ## Requirements
 - Multiplayer (hosted or dedicated server). Enable the mod on the server and on clients.
 - FMG-RNGesus is optional; without it nothing is tracked.
 
 ## Discord add-on (FMG Server Management - Discord)
-A separate mod, `FMGServerManagementDiscord` (0.1.1, Workshop 3855307235), that lets the game server post to Discord
-through webhooks. It needs **ZombieBuddy** and this mod. It does nothing on players' games, but every mod in `Mods=`
+A separate mod, `FMGServerManagementDiscord` (0.1.2, Workshop 3855307235), that lets the game server post to Discord
+through webhooks. It needs **ZombieBuddy** and this mod. It posts nothing from players' games (there it only runs the player profiler when an admin turns it on), but every mod in `Mods=`
 must be on players' PCs too, so players load it and ZombieBuddy asks them once to approve its JAR.
 
 What it posts (drawn on the server, in the poster theme of the sandbox option):

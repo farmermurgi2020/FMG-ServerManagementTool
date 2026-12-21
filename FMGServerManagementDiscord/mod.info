@@ -1,8 +1,8 @@
 name=FMG Server Management - Discord
 id=FMGServerManagementDiscord
-description=Discord add-on for FMG Server Management Tool: the game server posts the season leaderboard (The Pantheon), achievement cards and the Hall of Legends to Discord through webhooks. Server side only; does nothing on players' games. Needs ZombieBuddy.
+description=Discord add-on for FMG Server Management Tool: the game server posts the season leaderboard (The Pantheon), achievement cards and the Hall of Legends to Discord through webhooks. Posts only from the game server; on players' games it only runs the player profiler when an admin turns it on (sandbox option Player profiler). Needs ZombieBuddy.
 require=\ZombieBuddy,\FMGServerManagement
-modversion=0.1.1
+modversion=0.1.2
 poster=poster.png
 javaJarFile=media/java/FMGServerManagementDiscord.jar
 javaPkgName=fmg.smdiscord

@@ -7,16 +7,18 @@ import java.util.List;
 
 /**
  * FMG Server Management - Discord (RM-2). Started by ZombieBuddy on every game that has the mod (plain JAR path:
- * ZombieBuddy's server-only path is skipped on dedicated servers, probe 2026-12-12). On a player's game it does
- * nothing; on the game server it reads the main mod's files and posts to Discord (Herald), and runs the server
- * profiler's Java recorder when its switch file exists (Profiler, 0.1.1).
+ * ZombieBuddy's server-only path is skipped on dedicated servers, probe 2026-12-12). On the game server it reads the main
+ * mod's files and posts to Discord (Herald), and runs the server profiler's Java recorder when its switch file says on
+ * (Profiler, 0.1.1). On a player's game it posts nothing; it only runs the player profiler's Java recorder when that
+ * player's own switch file says on (0.1.2). Main runs once per game launch, so the player recorder follows the switch
+ * file as it was at the first join after the game started.
  * Server folder: <Zomboid>/FMGServerManagementDiscord/ holds config.json (webhook URLs), posted.json and
  * thunderdome.png. Nothing in it is ever logged or shipped with the mod.
  * Uses no game classes at compile time (reflection only), so the same JAR also runs on a PC (LocalRun) for tests.
  */
 public class Main {
     /** the add-on version of the last Java change (tools/build-java.sh checks it against mod.info) */
-    public static final String VERSION = "0.1.1";
+    public static final String VERSION = "0.1.2";
     static final String TAG = "[FMGServerManagementDiscord] ";
     static volatile boolean local;
 
@@ -28,24 +30,27 @@ public class Main {
         Thread t = new Thread(Main::serverRun, "FMGServerManagementDiscord");
         t.setDaemon(true);
         t.start();
-        log("loaded (" + VERSION + "); it acts only on the game server");
+        log("loaded (" + VERSION + "); it posts only from the game server");
     }
 
     private static boolean flag(String cls) throws Exception {
         return Class.forName(cls).getField(cls.endsWith("GameServer") ? "server" : "client").getBoolean(null);
     }
 
+    static final int NEITHER = 0, SERVER = 1, PLAYER = 2;
+
     /** neither flag is set yet when Main runs: wait until the game says what it is. A game server sets its flag within
-     *  seconds of starting; a game that is still neither after 10 minutes (main menu, singleplayer) is not one. */
-    static boolean waitForServer() {
+     *  seconds of starting, a player's game when it joins a server; a game that is still neither after 10 minutes (main
+     *  menu, singleplayer) is neither. */
+    static int waitForRole() {
         for (int i = 0; i < 120; i++) {
             try {
-                if (flag("zombie.network.GameServer")) return true;
-                if (flag("zombie.network.GameClient")) return false;
-            } catch (Throwable e) { log("can't tell server from player (" + e + "); doing nothing"); return false; }
-            try { Thread.sleep(5000); } catch (InterruptedException e) { return false; }
+                if (flag("zombie.network.GameServer")) return SERVER;
+                if (flag("zombie.network.GameClient")) return PLAYER;
+            } catch (Throwable e) { log("can't tell server from player (" + e + "); doing nothing"); return NEITHER; }
+            try { Thread.sleep(5000); } catch (InterruptedException e) { return NEITHER; }
         }
-        return false;
+        return NEITHER;
     }
 
     static Path cacheDir() {
@@ -75,7 +80,12 @@ public class Main {
         """;
 
     private static void serverRun() {
-        if (!waitForServer()) { log("not the game server: the Discord add-on does nothing here"); return; }
+        int role = waitForRole();
+        if (role == PLAYER) {
+            // player profiler, Java part (0.1.2): off unless this player's switch file says on; prints nothing when off
+            try { Profiler.startIfOn(cacheDir(), true); } catch (Throwable e) { log("player profiler: not available here (" + e + ")"); }
+        }
+        if (role != SERVER) { log("not the game server: the Discord add-on posts nothing here"); return; }
         Path cache = cacheDir();
         // server profiler, Java part (off unless its switch file exists; prints nothing when off)
         try { Profiler.startIfOn(cache); } catch (Throwable e) { log("server profiler: not available here (" + e + ")"); }

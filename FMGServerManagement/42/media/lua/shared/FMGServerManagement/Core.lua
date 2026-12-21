@@ -3,7 +3,7 @@ FMGServerManagement = FMGServerManagement or {}
 local SM = FMGServerManagement
 
 SM.MODULE = "FMGServerManagement"
-SM.VERSION = "0.1.6"
+SM.VERSION = "0.1.7"
 
 -- file names in the mod's storage folder (Build 42.22: Zomboid/Lua; 42.23: Zomboid/mod_storage/fmgservermanagement,
 -- which still reads a file from Zomboid/Lua until the mod first writes it there)
@@ -12,6 +12,8 @@ SM.FILE_STATE_B = "FMGServerManagement_state_b.json"
 SM.FILE_EVENTS = "FMGServerManagement_events.json"
 SM.FILE_BOARD = "FMGServerManagement_board.json"
 SM.FILE_PROFILER = "FMGServerManagement_profiler.txt"   -- the server profiler's switch: "on" / "off" (ProfilerSwitch.lua)
+-- the player profiler's switch on each player's own PC: "on" / "off" (client/PlayerProfilerSwitch.lua, 0.1.7)
+SM.FILE_PLAYER_PROFILER = "FMGServerManagement_playerprofiler.txt"
 
 SM.EVENTS_KEPT = 300      -- events kept in the outbox file for the Discord helper
 SM.FLUSH_MS = 10000       -- state and outbox are written at most every 10 s (and at once on season start / end)

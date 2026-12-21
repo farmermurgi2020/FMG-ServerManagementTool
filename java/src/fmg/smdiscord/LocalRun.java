@@ -13,16 +13,21 @@ import javax.imageio.ImageIO;
  *       <dir>/config.json (default %USERPROFILE%\.fmg-discord); state in <dir>/posted.json, art <dir>/thunderdome.png
  *   java -cp <jar> fmg.smdiscord.LocalRun --render <samples.json> <out folder> [--art <png>]
  *       draws every poster from the sample data for the Workbench (no Discord)
- *   java -Dfmgsm.profiler.partSeconds=60 -cp <jar> fmg.smdiscord.LocalRun --profiler-test <zomboid folder> <seconds>
- *       runs the server profiler's Java recorder in this JVM for <seconds>, then exits normally (shutdown save)
+ *   java -Dfmgsm.profiler.partSeconds=60 -cp <jar> fmg.smdiscord.LocalRun --profiler-test <zomboid folder> <seconds> [player]
+ *       runs the server profiler's Java recorder in this JVM for <seconds>, then exits normally (shutdown save);
+ *       with "player", the player mode (player switch file, fmgsm_player_ files)
  */
 public final class LocalRun {
     static volatile double sink;
     public static void main(String[] a) throws Exception {
         Main.local = true;
-        if (a.length == 3 && a[0].equals("--profiler-test")) {
+        if ((a.length == 3 || (a.length == 4 && a[3].equals("player"))) && a[0].equals("--profiler-test")) {
             Path z = Paths.get(a[1]);
-            if (!Profiler.startIfOn(z)) { Main.log("profiler off: no " + Profiler.FLAG + " saying on in " + z + " (Lua or mod_storage)"); return; }
+            boolean player = a.length == 4;
+            if (!Profiler.startIfOn(z, player)) {
+                Main.log("profiler off: no " + (player ? Profiler.PLAYER_FLAG : Profiler.FLAG) + " saying on in " + z + " (Lua or mod_storage)");
+                return;
+            }
             // some work for the recorder to see
             long end = System.currentTimeMillis() + Long.parseLong(a[2]) * 1000;
             double x = 0;

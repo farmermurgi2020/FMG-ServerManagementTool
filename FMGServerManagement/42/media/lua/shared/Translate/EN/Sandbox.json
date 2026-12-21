@@ -19,5 +19,10 @@
     "Sandbox_FMGServerManagement_ProfilerReport_option1": "30 seconds",
     "Sandbox_FMGServerManagement_ProfilerReport_option2": "1 minute",
     "Sandbox_FMGServerManagement_ProfilerReport_option3": "2 minutes",
-    "Sandbox_FMGServerManagement_ProfilerReport_option4": "5 minutes"
+    "Sandbox_FMGServerManagement_ProfilerReport_option4": "5 minutes",
+    "Sandbox_FMGServerManagement_PlayerProfiler": "Player profiler (from each player's next join)",
+    "Sandbox_FMGServerManagement_PlayerProfiler_tooltip": "Measures what slows down players' own games (for example low FPS near hordes). It runs on each player's PC and keeps everything there; nothing is sent to the server or anywhere else. Lua: a report in the player's console.txt and LuaEventProfiler_player.txt in Zomboid/mod_storage/fmgservermanagement, with the zombies loaded around the player and where they stood; frames slower than 100 ms are listed. Java (needs the Discord add-on): Java Flight Recorder files in Zomboid/FMGServerManagement/profiler on the player's PC. Players send you the files. Staff only: only staff accounts. Takes effect when a player next joins. Report interval: Profiler report every.",
+    "Sandbox_FMGServerManagement_PlayerProfiler_option1": "Off",
+    "Sandbox_FMGServerManagement_PlayerProfiler_option2": "Staff only",
+    "Sandbox_FMGServerManagement_PlayerProfiler_option3": "Everyone"
 }
