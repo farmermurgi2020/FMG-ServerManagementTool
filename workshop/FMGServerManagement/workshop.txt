@@ -35,11 +35,21 @@ description=[/list]
 description=Both profilers also print a one-time loading report: what each mod's Lua cost while the server started or the player joined.
 description=The Lua part is [b]Lua Event Profiler 2[/b] (v2.5.0) by [b]galaxy321[/b], public domain, bundled with thanks: https://github.com/galaxy321/pz-optimization-mods
 description=
+description=[h3]Item weights (replaces AbsWeight)[/h3]
+description=Change item weights by category, item group or single item on the sandbox page [b]FMG Server Management: Item weights[/b]. Everything is 1.0 (vanilla) by default.
+description=[list]
+description=[*][b]Weight preset[/b]: fills the options below it. Thunderdome (containers 0.8, literature 0.5, vehicle parts 0.8, wood, metal, blacksmithing, concrete / plaster and walkie-talkies 0.75, large stones 0.5), Vanilla (all 1.0) or Custom.
+description=[*]11 category multipliers, 5 group multipliers on top, and a Weight overrides field (Base.Axe=2 sets a weight, Base.Axe=*0.8 multiplies it; also cat:, tag: and Module.* entries).
+description=[*]Set once when the server starts and when a player joins, for items already in the world too. Nothing runs per loaded square, container or minute, so walking or driving into new areas costs nothing extra. Fuel burn times stay vanilla. Changes apply after a restart.
+description=[*]Switching from AbsWeight: while AbsWeight is in the mod list these options do nothing. Pick your values, remove AbsWeight (mod and Workshop ID) and restart.
+description=[/list]
+description=The item groups, category table and override format follow AbsWeight by Absence (https://steamcommunity.com/sharedfiles/filedetails/?id=3780301677); the code is this mod's own.
+description=
 description=[h3]For server admins[/h3]
 description=[list]
 description=[*]Multiplayer only (hosted or dedicated). Add the mod to the server and players get it with the server's mods.
 description=[*]FMG-RNGesus is optional; without it nothing is tracked.
-description=[*]Sandbox options (FMG Server Management page): Post Normal / Rare achievements, Poster theme, Time zone, Count staff achievements, Server profiler, Profiler report every, Player profiler.
+description=[*]Sandbox options (FMG Server Management page): Post Normal / Rare achievements, Poster theme, Time zone, Count staff achievements, Server profiler, Profiler report every; item weights on their own page. The player profiler is each player's own switch in Options > Mods.
 description=[*]Data is written to the mod's own storage folder; the world save and player files are never changed.
 description=[/list]
 description=
