@@ -81,29 +81,31 @@ The same two parts, on players' own games, for slowdowns the server can't see (l
 - Everything stays on the player's PC: nothing is sent to the server or anywhere else. Players send you the files.
 
 ## Item weights (replaces AbsWeight)
-Change item weights by category, by item group or per item, from the sandbox page **FMG Server Management: Item
-weights**. All options are 1.0 by default (vanilla weights).
+Change item weights by category, by group or per item, from the sandbox page **FMG Server Management: Item weights**.
+All options are 1.0 by default (vanilla weights). Every rule uses the game's own item data.
 
 - **Weight preset**: picking one fills the options below it (you can change them afterwards): **Thunderdome**
-  (containers 0.8, literature 0.5, vehicle parts 0.8, wood / metal / blacksmithing / concrete and plaster /
-  walkie-talkies 0.75 on top, `Base.LargeStone=0.5`), **Vanilla (all 1.0)**, or **Custom** (leaves them as they are).
-- **11 category multipliers**: weapons, food, clothing, ammo, containers, literature, materials, medical, tools,
-  vehicle parts, everything else.
-- **5 group multipliers** on top of the category: wood, metal, blacksmithing, concrete and plaster, walkie-talkies.
-- **Weight overrides**: entries separated by `;`. `Item=N` sets the weight, `Item=*N` multiplies it; also
-  `cat:DisplayCategory=`, `tag:base:tagname=` and `Module.*=`. An item's own entry beats everything else.
+  (containers 0.8, literature 0.5, vehicle parts 0.8, wood / metal / concrete and plaster / walkie-talkies 0.75 on top,
+  `Base.LargeStone=0.5`), **Vanilla (all 1.0)**, or **Custom** (leaves them as they are).
+- **11 categories**, decided by the game's item type (weapon, food, clothing, container, reading matter, radio), with
+  bandages counted as medical, explosives as ammo and the game's vehicle maintenance items (fuel cans aside) as vehicle
+  parts; plain items go by their display category: weapons, food, clothing, ammo, containers, literature, materials,
+  medical, tools, vehicle parts, everything else.
+- **4 groups** on top of the category: **wood** (planks, logs, branches, sticks, twigs, firewood, splinters),
+  **metal** (material and junk items the game marks as metal or smeltable: sheet and scrap metal, pipes, bars, wire,
+  ores, ingots, blades and tool heads, nails, screws), **concrete and plaster**, **walkie-talkies**.
+- **Weight overrides**: entries separated by `;`. Left of `=`: an item (`Base.Axe`), `tag:base:hammer`,
+  `category:Literature` (display category) or `module:Base`. Right: a weight (`2`) or a multiplier (`x0.8`). An
+  item's own entry beats everything; the others replace the category multiplier, the group still applies.
 - **How it works**: the weights are set once on the item scripts, when the server starts and when a player joins.
   Items don't store their own weight (unless an admin gave one a custom weight), so items already in the world and in
-  saves take the new weight too. Nothing runs per loaded square, container or minute, unlike AbsWeight, which cost
-  players about 37 ms of every second on our server. Each side logs one line:
+  saves take the new weight too. Nothing runs per loaded square, container or minute. Each side logs one line:
   `[FMGServerManagement] item weights: preset ..., N of M item weights changed (sum S) in X ms`; the server's and the
   players' N and S match.
 - A change takes effect at the **next server restart**. Fuel burn times stay vanilla.
 - **Switching from AbsWeight**: while AbsWeight is in the mod list these options do nothing (one log line says so), so
   you can add this version first. Then set the options (or pick the Thunderdome preset), remove `AbsWeight` from
-  `Mods=` and `3780301677` from `WorkshopItems=`, and restart. Weights go back to AbsWeight's if you add it back.
-- The item groups, the category table and the override format follow
-  [AbsWeight](https://steamcommunity.com/sharedfiles/filedetails/?id=3780301677) by Absence; the code is this mod's own.
+  `Mods=` and `3780301677` from `WorkshopItems=`, and restart.
 
 ## Requirements
 - Multiplayer (hosted or dedicated server). Enable the mod on the server and on clients.

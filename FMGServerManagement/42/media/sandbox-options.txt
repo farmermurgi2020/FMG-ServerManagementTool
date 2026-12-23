@@ -202,16 +202,6 @@ option FMGServerManagement.WeightMetal
     translation = FMGServerManagement_WeightMetal,
 }
 
-option FMGServerManagement.WeightBlacksmithing
-{
-    type = double,
-    min = 0.0,
-    max = 10.0,
-    default = 1.0,
-    page = FMGServerManagementWeights,
-    translation = FMGServerManagement_WeightBlacksmithing,
-}
-
 option FMGServerManagement.WeightConcretePlaster
 {
     type = double,
