@@ -54,6 +54,15 @@
       "fail": 0,
       "skip": 0,
       "summary": "First live run on the dedicated server from the Workshop copies: add-on config and art, ZombieBuddy approval, season start, staff skipped, feed cards, edits, handoffs, firsts, restart without double posts, re-post after a delete, day rollover."
+    },
+    {
+      "closed": "2026-12-22T12:18:15Z",
+      "section": "Batch 9: item weights replace AbsWeight (RM-11), mod 0.1.8 (hosted part)",
+      "version": "0.1.8",
+      "pass": 7,
+      "fail": 0,
+      "skip": 0,
+      "summary": "Hosted game: weights set once at start on the server and the player alike (same counts and sums), the Weight preset fills the options (after the IW2 fix), loot and saved items take the new weights, bag limits agree, fuel times vanilla, no weight work after the start. IW8-IW9 wait for Thunderdome."
     }
   ]
 }

@@ -232,6 +232,7 @@ file, server mode unchanged). Afterwards I read your `console.txt`, `LuaEventPro
 | PM2 | You and Junk: tick **Profile my game**, Apply; quit to the desktop, start the game, rejoin | each `console.txt`: `player profiler ON`, a `loading report` block (how long the join took in Lua, per mod) and `Java recording ON (this player's game)`; a player who didn't tick it gets neither |
 | PM3 | Go to a Louisville horde / downtown, play 10 minutes, note the times FPS drops | reports with the zombie counts and positions around those times; hitch lines at the drops; then I read your files and the recordings |
 | PM4 | Untick **Profile my game**, Apply; quit, start the game, rejoin | `switched OFF` before quitting; no player profiler lines after |
+- Progress (2026-12-22, hosted game, mod 0.1.8): PL1 and PL2 pass (client log 07:19: switched ON; 08:25: player profiler ON at the next join); PL3–PL5 open (optional); PM1–PM4 open (Thunderdome).
 
 ## Batch 9: item weights replace AbsWeight (RM-11), mod 0.1.8
 Sandbox page **FMG Server Management: Item weights**: picking a **Weight preset** fills the options below it (Thunderdome:
@@ -257,3 +258,4 @@ list it prints `AbsWeight is in the mod list ...` and changes nothing. Afterward
 | IW8 | Thunderdome, after the upload, AbsWeight still in the mod list: restart, join | server console: `item weights: AbsWeight is in the mod list ...`; weights as before (AbsWeight's) |
 | IW9 | Thunderdome switch: preset Thunderdome; remove `AbsWeight` from `Mods=` and `3780301677` from `WorkshopItems=`; restart; you and Junk join | server and each player: the same `N of M ... (sum S)` line; book, bag, plank, large stone as above; a player's own profiler shows no AbsWeight time; then I pull the server log |
 - Progress (2026-12-21, hosted game, mod 0.1.8): IW1 pass; IW2 retest: the weights did apply (both consoles: preset Thunderdome, 858 of 6697 changed, sum 1648.084) but the preset didn't fill the options, so it now fills them and the options are what applies; IW3–IW9 open.
+- Progress (2026-12-22, hosted game, mod 0.1.8): IW1–IW7 pass (logs: Thunderdome preset filled 17 options, then 858 of 6697 changed, sum 1648.084, on the server and your game alike; Vanilla + Literature 2.0 + overrides 372 changed, sum 713.600, Base.Axe=oops skipped on both; a book burns 15 min as in vanilla; Weights.lua only at server start, 426 ms once); IW8–IW9 open (Thunderdome, after the upload).
