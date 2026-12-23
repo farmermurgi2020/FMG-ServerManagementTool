@@ -63,6 +63,15 @@
       "fail": 0,
       "skip": 0,
       "summary": "Hosted game: weights set once at start on the server and the player alike (same counts and sums), the Weight preset fills the options (after the IW2 fix), loot and saved items take the new weights, bag limits agree, fuel times vanilla, no weight work after the start. IW8-IW9 wait for Thunderdome."
+    },
+    {
+      "closed": "2026-12-23T10:44:11Z",
+      "section": "Batch 9: item weights replace AbsWeight (RM-11), mod 0.1.8 (hosted retest, own rules)",
+      "version": "0.1.8",
+      "pass": 2,
+      "fail": 0,
+      "skip": 0,
+      "summary": "Rules rebuilt from the game's item data without AbsWeight material: the Thunderdome preset fills 16 options, server and player change the same 1256 weights, the new override format (x for multiply, tag:, category:) works and wrong entries are skipped on both sides."
     }
   ]
 }
