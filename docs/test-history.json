@@ -72,6 +72,24 @@
       "fail": 0,
       "skip": 0,
       "summary": "Rules rebuilt from the game's item data without AbsWeight material: the Thunderdome preset fills 16 options, server and player change the same 1256 weights, the new override format (x for multiply, tag:, category:) works and wrong entries are skipped on both sides."
+    },
+    {
+      "closed": "2026-12-23T11:51:39Z",
+      "section": "Batch 9: item weights replace AbsWeight (RM-11), mod 0.1.8 (Thunderdome)",
+      "version": "0.1.8",
+      "pass": 2,
+      "fail": 0,
+      "skip": 0,
+      "summary": "Workshop 0.1.8 on Thunderdome: with AbsWeight in the mod list our weights stood down; after removing it and picking the Thunderdome preset the server changed 3,057 of 10,581 weights in 63 ms at start. Solo test; the player-side line was cut from the DebugLog, the player profiler shows no AbsWeight time."
+    },
+    {
+      "closed": "2026-12-23T12:29:55Z",
+      "section": "Batch 8: player profiler (RM-10), mod 0.1.7 + add-on 0.1.2",
+      "version": "0.1.8 + 0.1.2",
+      "pass": 6,
+      "fail": 0,
+      "skip": 0,
+      "summary": "PL3-PL5 (hosted) and PM1-PM3 (Thunderdome, solo drive to North Louisville): player Lua report with zombies and position, hitch lines, whole-session file and Java recording all produced and readable. PM4 open."
     }
   ]
 }
