@@ -10,6 +10,7 @@ for example `java JfrAnalyze.java <file.jfr>`. They read every recorded stack fr
 | `JfrSplit.java <file>` | Main thread by phase (chunk load, OnTick, UI, world render, ...) with Lua or Java on the stack; what runs inside chunk loading; which game code fired Lua events; Java mods on the stack; GC pauses over 50 ms |
 | `JfrDebug.java <file>` | Share of the main thread spent on `-debug` work (Kahlua breakpoint and local-variable bookkeeping). Should be ~0% on a normal launch |
 | `JfrCallers.java <file>` | Callers of the hot leaf frames, Viewpoint entry points, children of `GameWindow.logic`, and a per-minute view (find the in-game minutes) |
+| `JfrLuaEntry.java <file> <fromMin> <toMin> [method]` | For those minutes: which game method started the Lua (event site), and what Java the Lua was calling; give a method suffix (e.g. `IngameState.updateInternal`) to expand its call path. Catches Lua the Lua report can't see (handlers added by mods that load before this one) |
 | `JfrWindow.java <file> <fromMin> <toMin>` | One exclusive split of the main thread for those minutes (use the in-game minutes from `JfrCallers`) |
 
 Main thread name: `MainThread` on a player's game.

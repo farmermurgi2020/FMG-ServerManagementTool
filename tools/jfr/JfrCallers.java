@@ -20,7 +20,7 @@ public class JfrCallers {
       if(targets.contains(top)){ StringBuilder b=new StringBuilder(); for(int i=1,k=0;i<s.size()&&k<5;i++){ if(jdk(s.get(i))) continue; b.append(k==0?"":" <- ").append(s.get(i)); k++; } callers.computeIfAbsent(top,x->new HashMap<>()).merge(b.toString(),1L,Long::sum); }
       if(hasVp){ for(String x:s) if(x.startsWith("viewpoint.")){ add(vp,x); } // inclusive per method (may double count recursion)
         for(int i=s.size()-1;i>=0;i--) if(s.get(i).startsWith("viewpoint.")){ add(vpEntry, s.get(i)+"  (called from "+(i+1<s.size()?s.get(i+1):"?")+")"); break; } }
-      int li=s.indexOf("zombie.GameWindow.logic"); if(li>0){ String c=s.get(li-1); if(!c.equals("zombie.gameStates.GameStateMachine.update")) add(logic,c); else { int g=s.indexOf("zombie.gameStates.IngameState.updateInternal"); if(g>0) add(logic,"IngameState.updateInternal -> "+s.get(g-1)); else add(logic,"GameStateMachine.update -> "+s.get(li-2)); } }
+      int li=s.indexOf("zombie.GameWindow.logic"); if(li>0){ String c=s.get(li-1); if(!c.equals("zombie.gameStates.GameStateMachine.update")) add(logic,c); else { int g=s.indexOf("zombie.gameStates.IngameState.updateInternal"); if(g>0) add(logic,"IngameState.updateInternal -> "+s.get(g-1)); else add(logic,"GameStateMachine.update -> "+(li>=2?s.get(li-2):"(self)")); } }
       if(li<0 && !s.contains("zombie.GameWindow.renderInternal")){ int fi=s.indexOf("zombie.GameWindow.frameStep"); add(other, fi>0? "frameStep -> "+s.get(fi-1) : "(outside frameStep) "+s.get(Math.max(0,s.size()-3))); }
     }}
     final long N=n;
