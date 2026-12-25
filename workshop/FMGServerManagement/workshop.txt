@@ -51,7 +51,5 @@ description=[*]FMG-RNGesus is optional; without it nothing is tracked.
 description=[*]Sandbox options (FMG Server Management page): Post Normal / Rare achievements, Poster theme, Time zone, Count staff achievements, Server profiler, Profiler report every; item weights on their own page. The player profiler is each player's own switch in Options > Mods.
 description=[*]Data is written to the mod's own storage folder; the world save and player files are never changed.
 description=[/list]
-description=
-description=Mod ID: FMGServerManagement
 tags=Build 42;Multiplayer
 visibility=unlisted

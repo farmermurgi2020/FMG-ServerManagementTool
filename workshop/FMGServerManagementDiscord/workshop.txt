@@ -18,7 +18,5 @@ description=[*]On the first start it creates Zomboid/FMGServerManagementDiscord/
 description=[*]Events wait while a webhook is missing or refused, so nothing is lost.
 description=[*]It also holds the Java part of the main mod's server and player profilers (off by default; see the main mod's page).
 description=[/list]
-description=
-description=Mod ID: FMGServerManagementDiscord
 tags=Build 42;Multiplayer
 visibility=unlisted
