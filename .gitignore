@@ -20,3 +20,6 @@ tools/workbench/java-previews/
 
 # poster originals (the mods ship poster.png / preview.png made from them)
 FMG_ServerManagment_*Poster.*
+
+# Workbench marks and screenshots (copied into docs/TEST-PLAN.md by Claude, then cleared)
+docs/test-shots/
