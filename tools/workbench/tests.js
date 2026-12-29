@@ -312,8 +312,10 @@ function render(){
     const sec=el.querySelector(".secnote");strip(sec,sec,sk,"section");
     main.appendChild(el);
   }
-  const hers=openRows(where,"claude").length;
-  if(!main.children.length)main.textContent=who==="mine"&&hers?"Nothing for you here. Claude has "+hers+" open.":"No open tests here.";
+  if(!main.children.length){   // say where the open ones are (owner, 2026-12-29: "Claude's" under Single player looked as if the tests were gone)
+    const hers=openRows(where,"claude").length,else_=WHERES.filter(w=>w[0]!==where&&openRows(w[0],who).length).map(w=>openRows(w[0],who).length+" under "+w[1]);
+    main.textContent=(who==="mine"&&hers?"Nothing for you here. Claude has "+hers+" open here.":who==="claude"?"No tests for Claude alone here.":"No open tests here.")+(else_.length?" "+(who==="mine"?"Yours: ":who==="claude"?"Claude's: ":"Open: ")+else_.join(", ")+".":"");
+  }
   $("#stat").innerHTML="<b>"+done+"</b> of <b>"+open+"</b> open tests marked";
 }
 async function poll(){
